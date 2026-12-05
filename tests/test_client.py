@@ -856,6 +856,10 @@ class TestGetFood:
         {"id": 1, "measures": [{"name": "large", "value": 50.0}]},
         {"id": 1, "measures": [{"id": 5, "name": "large"}]},
         {"id": 1},
+        {"id": 1, "measures": [None]},
+        {"id": 1, "measures": ["large"]},
+        {"id": 1, "measures": [{"id": True, "name": "large", "value": 50.0}]},
+        {"id": 1, "measures": [{"id": 5, "name": "large", "value": False}]},
     ])
     def test_malformed_measures_raise_clear_error(self, client, payload):
         self._mock_get(client, payload)

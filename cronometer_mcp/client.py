@@ -1310,10 +1310,13 @@ class CronometerClient:
             raise ValueError(f"Food {food_source_id}: no measures list in response")
         result = []
         for m in measures:
+            if not isinstance(m, dict):
+                raise ValueError(f"Food {food_source_id}: malformed measure {m!r}")
             if m.get("derived"):
                 continue
             mid, grams = m.get("id"), m.get("value")
-            if not isinstance(mid, int) or not isinstance(grams, (int, float)):
+            if (not isinstance(mid, int) or not isinstance(grams, (int, float))
+                    or isinstance(mid, bool) or isinstance(grams, bool)):
                 raise ValueError(
                     f"Food {food_source_id}: malformed measure (id={mid!r}, value={grams!r})"
                 )

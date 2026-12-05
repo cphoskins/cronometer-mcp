@@ -469,7 +469,7 @@ def search_foods(query: str) -> str:
     """Search Cronometer's food database by name.
 
     Returns matching foods with their IDs and source information needed
-    to add a serving (food_id, food_source_id, measure_id).
+    to add a serving (food_id, food_source_id).
 
     Args:
         query: Food name or keyword to search for (e.g. "eggs", "chicken breast").
