@@ -363,7 +363,7 @@ Methods captured during session initialization:
 - `getAllFood` - full nutrition data for all foods in current diary
 - `getDashboardConfig` - dashboard layout
 - `getBrazeEvents` - analytics events
-- `getFood` - detailed food data for a specific food
+- `getFood` - detailed food data for a specific food (removed by 2026-12-05; now REST `GET /api/v3/food/{id}`)
 - `getCaloriesConsumedAndBurned` - energy balance
 - `getBiometrics` - biometric measurements
 - `getSleepBiometricsByDayAndMetricId` - sleep data

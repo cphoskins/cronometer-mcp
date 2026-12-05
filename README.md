@@ -166,7 +166,7 @@ the credentials themselves keep full access.
 |------|-------------|
 | `search_foods` | Search the Cronometer food database |
 | `list_diary_groups` | List this account's diary groups and the values `diary_group` accepts |
-| `get_food_details` | Get full nutrition info and serving measure IDs for a food |
+| `get_food_details` | List a food's serving measures with their gram weights |
 | `add_food_entry` | Add a food entry to the diary |
 | `remove_food_entry` | Remove a food entry from the diary |
 | `copy_day` | Copy all diary entries from one date to another |

@@ -1061,25 +1061,43 @@ class CronometerClient:
             Unlike the old RPC, this returns both ids, so a follow-up get_food()
             call is no longer needed just to resolve food_id.
         """
+        self.authenticate()  # sets user_id, which the URL needs
+        hits = self._rest_get_json(
+            FOOD_SEARCH_URL.format(user_id=self.user_id),
+            params={
+                "query": query.upper(),
+                "maxResults": max_results,
+                "sources": "All",
+                "categoryId": 0,
+                "selectedTab": "ALL",
+                "type": "All",
+            },
+        )
+        return [self._map_search_hit(hit) for hit in hits]
+
+    def _rest_get_json(self, url: str, params: dict | None = None):
+        """GET a cookie-authenticated REST endpoint and return its JSON.
+
+        Logs in again once on 401/403 or on a 200 that is not JSON (an
+        expired session can land on the login page after a redirect).
+        """
         self.authenticate()
         for attempt in range(2):
-            resp = self.session.get(
-                FOOD_SEARCH_URL.format(user_id=self.user_id),
-                params={
-                    "query": query.upper(),
-                    "maxResults": max_results,
-                    "sources": "All",
-                    "categoryId": 0,
-                    "selectedTab": "ALL",
-                    "type": "All",
-                },
-                timeout=REQUEST_TIMEOUT,
-            )
+            resp = self.session.get(url, params=params, timeout=REQUEST_TIMEOUT)
             if resp.status_code in (401, 403) and not attempt:
                 self._reauthenticate()
                 continue
             resp.raise_for_status()
-            return [self._map_search_hit(hit) for hit in resp.json()]
+            try:
+                return resp.json()
+            except ValueError:
+                if not attempt:
+                    self._reauthenticate()
+                    continue
+                raise RuntimeError(
+                    f"Cronometer response from {url} is not JSON, even after "
+                    f"logging in again (landed on {getattr(resp, 'url', url)})."
+                ) from None
 
     @staticmethod
     def _map_search_hit(hit: dict) -> dict:
@@ -1278,35 +1296,33 @@ class CronometerClient:
 
             - ``food_source_id`` (int): Echo of the input.
             - ``measures`` (list[dict]): Available serving measures, each with:
-              - ``measure_id`` (int): Numeric ID needed by add_serving.
+              - ``measure_id`` (int): Cronometer's REST measure id. Not for
+                add_serving: these ids exceed the 16 bits add_serving keeps,
+                so pass measure_id=0 there with this measure's weight_grams.
               - ``description`` (str): Measure name (e.g. ``"large"``).
               - ``weight_grams`` (float): Weight in grams for this measure.
 
             Derived measures are left out, as the GWT parser did before.
         """
-        self.authenticate()
-        for attempt in range(2):
-            resp = self.session.get(
-                FOOD_URL.format(food_source_id=food_source_id),
-                timeout=REQUEST_TIMEOUT,
-            )
-            if resp.status_code in (401, 403) and not attempt:
-                self._reauthenticate()
+        food = self._rest_get_json(FOOD_URL.format(food_source_id=food_source_id))
+        measures = food.get("measures") if isinstance(food, dict) else None
+        if not isinstance(measures, list):
+            raise ValueError(f"Food {food_source_id}: no measures list in response")
+        result = []
+        for m in measures:
+            if m.get("derived"):
                 continue
-            resp.raise_for_status()
-            food = resp.json()
-            return {
-                "food_source_id": food_source_id,
-                "measures": [
-                    {
-                        "measure_id": m["id"],
-                        "description": m.get("name", ""),
-                        "weight_grams": round(m.get("value", 0.0), 2),
-                    }
-                    for m in food.get("measures", [])
-                    if not m.get("derived")
-                ],
-            }
+            mid, grams = m.get("id"), m.get("value")
+            if not isinstance(mid, int) or not isinstance(grams, (int, float)):
+                raise ValueError(
+                    f"Food {food_source_id}: malformed measure (id={mid!r}, value={grams!r})"
+                )
+            result.append({
+                "measure_id": mid,
+                "description": m.get("name") or "",
+                "weight_grams": round(grams, 2),
+            })
+        return {"food_source_id": food_source_id, "measures": result}
 
     def add_serving(
         self,

@@ -494,8 +494,10 @@ def search_foods(query: str) -> str:
 def get_food_details(food_source_id: int) -> str:
     """Get detailed food information including available serving measures.
 
-    Use this after search_foods to get the measure_id needed for add_food_entry.
-    Returns all available serving sizes with their numeric IDs and gram weights.
+    Use this after search_foods to find a serving's gram weight (e.g. one
+    large egg = 50 g), then call add_food_entry with that weight_grams and
+    measure_id left at 0. The measure_id values listed here are for reference
+    only: don't pass them to add_food_entry.
 
     Args:
         food_source_id: Food source ID from search_foods results.
@@ -525,12 +527,12 @@ def add_food_entry(
 ) -> str:
     """Add a food entry to the Cronometer diary.
 
-    Use search_foods to find food_id and food_source_id, then
-    get_food_details for measure_id and weight_grams.
+    Use search_foods to find food_id and food_source_id, and
+    get_food_details for a serving's weight_grams.
 
-    For CRDB/custom foods, you can omit measure_id (defaults to a
-    universal NCCDB measure that works for all food sources).
-    When measure_id is omitted, quantity is set to weight_grams.
+    Leave measure_id at 0 (the default): it uses a universal gram-based
+    measure that works for all food sources, and quantity is set to
+    weight_grams. Don't pass measure_id values from get_food_details.
 
     Args:
         food_id: Numeric food ID from search_foods results.

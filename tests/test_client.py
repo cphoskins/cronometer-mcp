@@ -828,6 +828,69 @@ class TestGetFood:
         with pytest.raises(requests.HTTPError):
             client.get_food(1)
 
+    @staticmethod
+    def _html_page():
+        """A 200 that is not JSON, e.g. a login page after a redirect."""
+        def not_json():
+            raise requests.JSONDecodeError("Expecting value", "<html>", 0)
+        return MagicMock(status_code=200, json=not_json, url="https://cronometer.com/login/")
+
+    def test_reauthenticates_once_on_non_json_page(self, client):
+        ok = MagicMock(status_code=200, json=lambda: {"id": 1, "measures": []})
+        client._authenticated = True
+        client.session.get = MagicMock(side_effect=[self._html_page(), ok])
+        with patch.object(client, "_reauthenticate") as reauth:
+            assert client.get_food(1)["measures"] == []
+        reauth.assert_called_once()
+
+    def test_non_json_after_relogin_raises_clear_error(self, client):
+        client._authenticated = True
+        client.session.get = MagicMock(side_effect=[self._html_page(), self._html_page()])
+        with patch.object(client, "_reauthenticate"):
+            with pytest.raises(RuntimeError, match="not JSON"):
+                client.get_food(1)
+
+    @pytest.mark.parametrize("payload", [
+        {"id": 1, "measures": None},
+        {"id": 1, "measures": [{"id": 5, "name": "large", "value": None}]},
+        {"id": 1, "measures": [{"name": "large", "value": 50.0}]},
+        {"id": 1, "measures": [{"id": 5, "name": "large"}]},
+        {"id": 1},
+    ])
+    def test_malformed_measures_raise_clear_error(self, client, payload):
+        self._mock_get(client, payload)
+        with pytest.raises(ValueError, match="measure"):
+            client.get_food(1)
+
+    def test_null_name_becomes_empty_string(self, client):
+        self._mock_get(client, {"id": 1, "measures": [
+            {"id": 5, "name": None, "value": 50.0}]})
+        assert client.get_food(1)["measures"][0]["description"] == ""
+
+
+class TestFindFoodsReauth:
+    def test_reauthenticates_once_on_non_json_page(self, client):
+        ok = MagicMock(status_code=200, json=lambda: [])
+        client._authenticated = True
+        client.user_id = "42"
+        client.session.get = MagicMock(side_effect=[TestGetFood._html_page(), ok])
+        with patch.object(client, "_reauthenticate") as reauth:
+            assert client.find_foods("egg") == []
+        reauth.assert_called_once()
+
+    def test_logs_in_before_building_url(self, client):
+        """user_id is only known after login; the URL must not say user/None."""
+        client._authenticated = False
+        client.user_id = None
+        client.session.get = MagicMock(return_value=MagicMock(status_code=200, json=lambda: []))
+
+        def login():
+            client._authenticated = True
+            client.user_id = "42"
+        with patch.object(client, "authenticate", side_effect=login):
+            client.find_foods("egg")
+        assert "/user/42/" in client.session.get.call_args[0][0]
+
 
 class TestAddServing:
     """Tests for add_serving — universal measure fallback and response parsing."""
