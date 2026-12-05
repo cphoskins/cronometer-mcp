@@ -100,7 +100,7 @@ def test_servings_export_columns(test_day_exports):
 def test_food_search_and_details(c):
     hits = c.find_foods("egg")
     assert hits and {"food_id", "food_source_id", "name"} <= hits[0].keys()
-    assert c.get_food(hits[0]["food_source_id"])
+    assert c.get_food(hits[0]["food_source_id"])["measures"]
 
 
 def test_diary_groups_parse(c):

@@ -745,145 +745,88 @@ class TestFindFoodsIntegration:
         assert food["food_id"] == 66395420
 
 
-# ---------------------------------------------------------------------------
-# Helper to build synthetic GWT-RPC getFood responses for unit tests.
-# ---------------------------------------------------------------------------
+class TestGetFood:
+    """Tests for get_food() — now backed by the REST food API.
 
-def _build_get_food_response(measures: list[dict], include_derived: bool = False) -> str:
-    """Build a minimal //OK[...] getFood response with Measure objects.
-
-    Each measure dict must have: description, measure_id, food_source_id, weight_grams
+    Cronometer removed the getFood GWT-RPC method (2026-12-05: it no longer
+    appears in the CronometerService method table, and calling it returns
+    IncompatibleRemoteServiceException). The web app now fetches
+    GET /api/v3/food/{food_source_id}.
     """
-    import json as _json
 
-    class_names = [
-        "com.cronometer.shared.foods.models.Food/1234567890",
-        "com.cronometer.shared.foods.models.Measure/2345678901",
-        "com.cronometer.shared.foods.models.Measure$Type/3456789012",
-    ]
-    if include_derived:
-        class_names.append(
-            "com.cronometer.shared.measurement.DerivedMeasure/9876543210"
+    @staticmethod
+    def _measure(measure_id, name, grams, derived=False):
+        """One REST measure, trimmed from a live response (eggs, 464674)."""
+        return {
+            "id": measure_id,
+            "name": name,
+            "value": grams,
+            "amount": 1.0,
+            "type": "Weight",
+            "derived": derived,
+            "derivable": False,
+            "hidden": False,
+            "translations": [],
+        }
+
+    def _mock_get(self, client, payload, status=200):
+        resp = MagicMock(status_code=status, json=lambda: payload)
+        resp.raise_for_status = MagicMock()
+        get_mock = MagicMock(return_value=resp)
+        client._authenticated = True
+        client.user_id = "42"
+        client.session.get = get_mock
+        client.session.post = MagicMock(
+            side_effect=AssertionError("get_food must not use GWT-RPC")
         )
+        return get_mock
 
-    data_strings: list[str] = []
+    def test_hits_rest_food_url(self, client):
+        get_mock = self._mock_get(client, {"id": 464674, "measures": []})
 
-    def _intern(s: str) -> int:
-        combined = class_names + data_strings
-        if s in combined:
-            return combined.index(s) + 1
-        data_strings.append(s)
-        return len(class_names) + len(data_strings)
+        client.get_food(464674)
 
-    measure_type_idx = 2  # Measure class is at index 2 (1-based)
-    measure_subtype_idx = 3  # Measure$Type
+        assert get_mock.call_args[0][0] == "https://cronometer.com/api/v3/food/464674"
 
-    # Build data tokens: some food metadata, then Measure objects.
-    # Food metadata prefix (simplified): string_table_size, 0, food_type_ref=1
-    data_tokens: list = []
+    def test_maps_measures(self, client):
+        self._mock_get(client, {"id": 464674, "measures": [
+            self._measure(1072101, "large", 50.0),
+            self._measure(1072106, "tsp, chopped", 2.8333570200000002),
+        ]})
 
-    for m in measures:
-        desc_ref = _intern(m["description"])
-        # Layout: weight_grams, ..., Measure$Type ref, ...,
-        #         desc_ref, 0, measure_id, food_source_id, 0, 1.0, Measure type ref
-        data_tokens += [
-            m["weight_grams"],      # weight_grams (float)
-            0,                       # padding
-            measure_subtype_idx,     # Measure$Type ref
-            0,                       # ordinal
-            desc_ref,                # description (i-6 from Measure type ref)
-            0,                       # flags (i-5)
-            m["measure_id"],         # measure_id (i-4)
-            m["food_source_id"],     # food_source_id (i-3)
-            0,                       # flags (i-2)
-            1.0,                     # quantity (i-1)
-            measure_type_idx,        # Measure type ref (i)
+        result = client.get_food(464674)
+
+        assert result["food_source_id"] == 464674
+        assert result["measures"] == [
+            {"measure_id": 1072101, "description": "large", "weight_grams": 50.0},
+            {"measure_id": 1072106, "description": "tsp, chopped", "weight_grams": 2.83},
         ]
 
-    if include_derived:
-        derived_type_idx = len(class_names)  # 1-based
-        data_tokens += [
-            100.0, 0, measure_subtype_idx, 0,
-            _intern("mL"), 0, 999999, 12345, 0, 1.0,
-            derived_type_idx,
-        ]
+    def test_derived_measure_excluded(self, client):
+        self._mock_get(client, {"id": 500, "measures": [
+            self._measure(200, "tbsp", 14.0),
+            self._measure(999999, "mL", 1.0, derived=True),
+        ]})
 
-    string_table = class_names + data_strings
-    st_json = _json.dumps(string_table)
+        ids = [m["measure_id"] for m in client.get_food(500)["measures"]]
 
-    # Convert tokens: floats with decimal, ints without
-    token_strs = []
-    for t in data_tokens:
-        if isinstance(t, float):
-            token_strs.append(str(t))
-        else:
-            token_strs.append(str(t))
-    tokens_str = ",".join(token_strs)
+        assert ids == [200]
 
-    return f"//OK[{tokens_str},{st_json},0,7]"
+    def test_reauthenticates_once_on_401(self, client):
+        ok = MagicMock(status_code=200, json=lambda: {"id": 1, "measures": []})
+        denied = MagicMock(status_code=401)
+        client._authenticated = True
+        client.session.get = MagicMock(side_effect=[denied, ok])
+        with patch.object(client, "_reauthenticate") as reauth:
+            assert client.get_food(1)["measures"] == []
+        reauth.assert_called_once()
 
+    def test_http_error_raises(self, client):
+        get_mock = self._mock_get(client, {}, status=404)
+        get_mock.return_value.raise_for_status.side_effect = requests.HTTPError("404")
 
-class TestParseGetFood:
-    """Unit tests for CronometerClient._parse_get_food (no network calls)."""
-
-    def _parse(self, raw: str, fsid: int = 12345) -> dict:
-        return CronometerClient._parse_get_food(raw, fsid)
-
-    def test_single_nccdb_measure(self):
-        raw = _build_get_food_response([
-            {"description": "1 large - 50g", "measure_id": 65541,
-             "food_source_id": 464674, "weight_grams": 50.0},
-        ])
-        result = self._parse(raw)
-        assert len(result["measures"]) == 1
-        m = result["measures"][0]
-        assert m["measure_id"] == 65541
-        assert m["description"] == "1 large - 50g"
-        assert m["weight_grams"] == 50.0
-
-    def test_multiple_measures(self):
-        raw = _build_get_food_response([
-            {"description": "1 cup", "measure_id": 100,
-             "food_source_id": 500, "weight_grams": 240.0},
-            {"description": "1 tbsp", "measure_id": 101,
-             "food_source_id": 500, "weight_grams": 15.0},
-        ])
-        result = self._parse(raw)
-        assert len(result["measures"]) == 2
-        ids = {m["measure_id"] for m in result["measures"]}
-        assert ids == {100, 101}
-
-    def test_derived_measure_excluded(self):
-        """DerivedMeasure entries must NOT appear in the measures list."""
-        raw = _build_get_food_response(
-            [{"description": "1 tbsp", "measure_id": 200,
-              "food_source_id": 500, "weight_grams": 14.0}],
-            include_derived=True,
-        )
-        result = self._parse(raw)
-        # Should only have the real Measure, not the DerivedMeasure
-        ids = [m["measure_id"] for m in result["measures"]]
-        assert 200 in ids
-        assert 999999 not in ids
-
-    def test_invalid_response_returns_empty(self):
-        result = self._parse("//EX[error]", 12345)
-        assert result["measures"] == []
-
-    def test_no_measure_in_string_table(self):
-        import json as _json
-        st = ["com.cronometer.shared.foods.models.Food/123"]
-        raw = f'//OK[1,0,{_json.dumps(st)},0,7]'
-        result = self._parse(raw)
-        assert result["measures"] == []
-
-    def test_food_source_id_echoed(self):
-        raw = _build_get_food_response([
-            {"description": "1 oz", "measure_id": 300,
-             "food_source_id": 55985, "weight_grams": 28.35},
-        ])
-        result = self._parse(raw, fsid=55985)
-        assert result["food_source_id"] == 55985
+        with pytest.raises(requests.HTTPError):
+            client.get_food(1)
 
 
 class TestAddServing:

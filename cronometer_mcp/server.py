@@ -503,7 +503,6 @@ def get_food_details(food_source_id: int) -> str:
     try:
         client = _get_client()
         result = client.get_food(food_source_id)
-        # Remove raw_response from the output to keep it clean
         output = {
             "status": "success",
             "food_source_id": result["food_source_id"],

@@ -35,11 +35,14 @@ EXPORT_URL = "https://cronometer.com/export"
 # parameter type was removed from Cronometer's serialization policy, so
 # calling it returns IncompatibleRemoteServiceException.
 FOOD_SEARCH_URL = "https://cronometer.com/api/v3/user/{user_id}/food-search/string"
+# Food details moved to REST too (observed 2026-12-05): the getFood RPC is gone
+# from CronometerService and returns IncompatibleRemoteServiceException.
+FOOD_URL = "https://cronometer.com/api/v3/food/{food_source_id}"
 GWT_NOCACHE_JS_URL = "https://cronometer.com/cronometer/cronometer.nocache.js"
 GWT_CACHE_JS_URL = "https://cronometer.com/cronometer/{permutation}.cache.js"
 
 # NCCDB "universal" measure_id that works for any food in updateDiary.
-# CRDB foods have food-specific measure_ids in their getFood response,
+# CRDB foods have food-specific measure_ids in their get_food response,
 # but those IDs cause "ghost entries" (counted but invisible in diary).
 # Using an NCCDB measure_id (here: eggs' "mL chopped" measure) with the
 # correct weight_grams produces working entries for ALL food sources.
@@ -108,15 +111,6 @@ GWT_REMOVE_SERVING = (
     "com.cronometer.shared.rpc.CronometerService|"
     "removeServing|java.lang.String/2004016611|"
     "J|I|{nonce}|1|2|3|4|3|5|6|7|8|{serving_id}|{user_id}|"
-)
-
-GWT_GET_FOOD = (
-    "7|0|7|https://cronometer.com/cronometer/|"
-    "{gwt_header}|"
-    "com.cronometer.shared.rpc.CronometerService|"
-    "getFood|java.lang.String/2004016611|"
-    "I|{nonce}|"
-    "1|2|3|4|2|5|6|7|{food_source_id}|"
 )
 
 GWT_GET_ALL_MACRO_SCHEDULES = (
@@ -1274,6 +1268,8 @@ class CronometerClient:
     def get_food(self, food_source_id: int) -> dict:
         """Get detailed food information including available measures.
 
+        Backed by FOOD_URL, not GWT-RPC: Cronometer removed the getFood RPC.
+
         Args:
             food_source_id: Food source ID from find_foods results.
 
@@ -1281,149 +1277,36 @@ class CronometerClient:
             Dict with keys:
 
             - ``food_source_id`` (int): Echo of the input.
-            - ``raw_response`` (str): Raw GWT-RPC response for debugging.
             - ``measures`` (list[dict]): Available serving measures, each with:
               - ``measure_id`` (int): Numeric ID needed by add_serving.
-              - ``description`` (str): Human-readable description
-                (e.g. ``"1 large - 50g"``).
+              - ``description`` (str): Measure name (e.g. ``"large"``).
               - ``weight_grams`` (float): Weight in grams for this measure.
+
+            Derived measures are left out, as the GWT parser did before.
         """
         self.authenticate()
-        body = (
-            GWT_GET_FOOD
-            .replace("{gwt_header}", self.gwt_header)
-            .replace("{nonce}", self.nonce or "")
-            .replace("{food_source_id}", str(food_source_id))
-        )
-        raw = self._gwt_post(body)
-        return self._parse_get_food(raw, food_source_id)
-
-    @staticmethod
-    def _parse_get_food(raw: str, food_source_id: int) -> dict:
-        """Parse a getFood GWT-RPC response to extract measure information.
-
-        The response contains food metadata and a list of Measure objects.
-        Each Measure has fields (reading backwards from the Measure type ref):
-
-            i-6  description_ref (1-based string table index)
-            i-5  flags (0)
-            i-4  measure_id (integer, the key value needed by add_serving)
-            i-3  food_source_id
-            i-2  flags (0)
-            i-1  quantity (1.0)
-            i    <Measure type ref>
-
-        Weight in grams is a float that appears earlier in the token stream,
-        before the Measure$Type ref/back-ref for each measure.
-        """
-        result: dict = {
-            "food_source_id": food_source_id,
-            "measures": [],
-        }
-
-        if not raw.startswith("//OK[") or not raw.endswith(",0,7]"):
-            return result
-
-        # Extract string table
-        closing = ",0,7]"
-        st_close = len(raw) - len(closing) - 1
-        depth, pos, in_str = 1, st_close - 1, False
-        while pos >= 0 and depth > 0:
-            ch = raw[pos]
-            if ch == '"' and (pos == 0 or raw[pos - 1] != "\\"):
-                in_str = not in_str
-            elif not in_str:
-                if ch == "]":
-                    depth += 1
-                elif ch == "[":
-                    depth -= 1
-            pos -= 1
-        st_open = pos + 1
-        string_table: list[str] = json.loads(raw[st_open : st_close + 1])
-
-        def _resolve(ref: int) -> str | None:
-            if 1 <= ref <= len(string_table):
-                return string_table[ref - 1]
-            return None
-
-        # Find Measure class index in string table
-        measure_type_idx: int | None = None
-        for idx, entry in enumerate(string_table):
-            if entry.startswith("["):
+        for attempt in range(2):
+            resp = self.session.get(
+                FOOD_URL.format(food_source_id=food_source_id),
+                timeout=REQUEST_TIMEOUT,
+            )
+            if resp.status_code in (401, 403) and not attempt:
+                self._reauthenticate()
                 continue
-            if "Measure/" in entry and "Measure$" not in entry and "Derived" not in entry:
-                if measure_type_idx is None:
-                    measure_type_idx = idx + 1
-
-        if measure_type_idx is None:
-            return result
-
-        # Tokenize data section — preserve floats
-        data_section = raw[5:st_open].rstrip(",")
-        if not data_section:
-            return result
-
-        tokens: list = []
-        for part in data_section.split(","):
-            part = part.strip()
-            if not part:
-                continue
-            # Handle quoted strings (e.g. serving_id in Food metadata)
-            if part.startswith('"') and part.endswith('"'):
-                tokens.append(part)
-                continue
-            try:
-                tokens.append(float(part) if "." in part else int(part))
-            except ValueError:
-                tokens.append(None)
-
-        # Scan for Measure type-index occurrences and extract fields.
-        measures = []
-        for i, token in enumerate(tokens):
-            if token != measure_type_idx:
-                continue
-            if i < 6:
-                continue
-
-            measure_id_val = tokens[i - 4]
-
-            if not isinstance(measure_id_val, int):
-                continue
-
-            # Description ref is at i-6 for standard Measure layout, but
-            # CRDB foods with a boxed Double field shift it to i-7 or i-8.
-            # Scan multiple offsets to find a valid description string.
-            description = ""
-            for offset in (6, 7, 8):
-                if i < offset:
-                    continue
-                ref = tokens[i - offset]
-                if isinstance(ref, int) and 1 <= ref <= len(string_table):
-                    candidate = string_table[ref - 1]
-                    if (candidate
-                            and not candidate.startswith("com.")
-                            and not candidate.startswith("java.")
-                            and not candidate.startswith("[")):
-                        description = candidate
-                        break
-
-            # Find weight_grams: it's the float that appears before the
-            # Measure$Type ref/back-ref, which is at i-7 or i-8.
-            # Scan backwards from i-7 to find the first float.
-            weight_grams = 0.0
-            for j in range(i - 7, max(i - 12, -1), -1):
-                if isinstance(tokens[j], float):
-                    weight_grams = tokens[j]
-                    break
-
-            measures.append({
-                "measure_id": measure_id_val,
-                "description": description or "",
-                "weight_grams": round(weight_grams, 2),
-            })
-
-        result["measures"] = measures
-        return result
+            resp.raise_for_status()
+            food = resp.json()
+            return {
+                "food_source_id": food_source_id,
+                "measures": [
+                    {
+                        "measure_id": m["id"],
+                        "description": m.get("name", ""),
+                        "weight_grams": round(m.get("value", 0.0), 2),
+                    }
+                    for m in food.get("measures", [])
+                    if not m.get("derived")
+                ],
+            }
 
     def add_serving(
         self,
