@@ -30,6 +30,8 @@ RESPONSE = (FIXTURES / "add_recipe_response.txt").read_text().strip()
 FOODS = {int(k): v for k, v in
          json.loads((FIXTURES / "recipe_ingredients.json").read_text()).items()}
 EGG, OATS = 1234, 464877
+USAGE_TEMPLATE = ('//OK[0,{n},0,0,1,'
+                  '["com.cronometer.shared.foods.models.FoodUsage/734642561"],0,7]')
 
 
 def captured_nutrients() -> list[tuple[int, float]]:
@@ -93,6 +95,11 @@ class TestBuildBody:
         assert _gwt_number(200) == "200"
         assert _gwt_number(58.7925) == "58.7925"
         assert _gwt_number(0.30500000000000005) == "0.30500000000000005"
+
+    @pytest.mark.parametrize("x", [math.nan, math.inf, -math.inf])
+    def test_number_rejects_non_finite(self, x):
+        with pytest.raises(ValueError):
+            _gwt_number(x)
 
     def test_escape(self):
         assert _gwt_escape("x|y\\z\x00") == "x\\!y\\\\z\\0"
@@ -161,6 +168,9 @@ class TestCreateRecipe:
         ("x", 2, [{"food_source_id": "1234", "grams": 1}]),
         ("x", 2, [{"food_source_id": True, "grams": 1}]),
         ("x", 2, [{"grams": 1}]),
+        ("x", math.nan, [{"food_source_id": EGG, "grams": 1}]),
+        ("x", math.inf, [{"food_source_id": EGG, "grams": 1}]),
+        ("x", 2, [{"food_source_id": EGG, "grams": math.nan}]),
         ("x", 2, ["1234"]),
     ])
     def test_rejects_bad_input_before_any_request(self, client, name, servings, ingredients):
@@ -175,6 +185,9 @@ class TestCreateRecipe:
         {"nutrients": None, "measures": []},
         {"nutrients": [{"id": 208, "amount": "1"}], "measures": []},
         {"nutrients": [{"id": True, "amount": 1}], "measures": []},
+        {"nutrients": [], "measures": [], "defaultMeasureId": 5},
+        {"nutrients": [{"id": 208, "amount": math.nan}], "measures": [], "defaultMeasureId": 5},
+        {"nutrients": [{"id": 208, "amount": math.inf}], "measures": [], "defaultMeasureId": 5},
         {"nutrients": [{"id": 208, "amount": 1}], "measures": [], "defaultMeasureId": None},
         [],
     ])
@@ -200,24 +213,41 @@ class TestParseAddRecipe:
         assert CronometerClient._parse_add_recipe(RESPONSE, "another recipe") is None
 
 
+SOUP = {"id": 99, "foodType": "RECIPE", "owner": 18111351, "name": "Soup",
+        "retired": False}
+
+
 class TestDeleteRecipe:
-    def run(self, client, food, recipe_id=99):
+    def run(self, client, food, recipe_id=99, usage=None):
+        sent = []
+
+        def post(body):
+            sent.append(body)
+            if "|getFoodUsage|" in body:
+                return usage or USAGE.format(n=0)
+            return "//OK[[],0,7]"
+
         with patch.object(client, "_rest_get_json", return_value=food), \
-                patch.object(client, "_gwt_post", return_value="//OK[[],0,7]") as post:
+                patch.object(client, "_gwt_post", side_effect=post):
             name = client.delete_recipe(recipe_id)
-        return name, post
+        return name, sent
 
     def test_deletes_own_recipe(self, client):
-        name, post = self.run(client, {"foodType": "RECIPE", "owner": 18111351, "name": "Soup"})
+        name, sent = self.run(client, SOUP)
         assert name == "Soup"
-        body = post.call_args[0][0]
+        assert "|getFoodUsage|" in sent[0] and sent[0].endswith("|18111351|99|")
+        body = sent[1]
         assert "|deleteFood|" in body and body.endswith("|NONCE|1|2|3|4|2|5|6|7|99|")
+        assert len(sent) == 2
 
     @pytest.mark.parametrize("food", [
-        {"foodType": "FOOD", "owner": 18111351},
-        {"foodType": "MEAL", "owner": 18111351},
-        {"foodType": "RECIPE", "owner": 0},
-        {"foodType": "RECIPE", "owner": 5},
+        {**SOUP, "foodType": "FOOD"},
+        {**SOUP, "foodType": "MEAL"},
+        {**SOUP, "owner": 0},
+        {**SOUP, "owner": 5},
+        {**SOUP, "id": 98},          # the response is for another food
+        {k: v for k, v in SOUP.items() if k != "id"},
+        {**SOUP, "retired": True},   # replaced by an edit; its entries use it
         [],
     ])
     def test_refuses_anything_else(self, client, food):
@@ -226,6 +256,11 @@ class TestDeleteRecipe:
             with pytest.raises(ValueError):
                 client.delete_recipe(99)
         post.assert_not_called()
+
+    @pytest.mark.parametrize("usage", [USAGE_TEMPLATE.format(n=1), "//OK[[],0,7]"])
+    def test_refuses_logged_recipe(self, client, usage):
+        with pytest.raises(ValueError, match="logged"):
+            self.run(client, SOUP, usage=usage)
 
     @pytest.mark.parametrize("rid", [0, -1, True, "99"])
     def test_rejects_bad_id(self, client, rid):
@@ -359,22 +394,26 @@ class TestBuildEditBody:
         assert body.split("|")[2] == "35"
 
 
-USAGE = '//OK[0,{n},0,0,1,["com.cronometer.shared.foods.models.FoodUsage/734642561"],0,7]'
+USAGE = USAGE_TEMPLATE
 COPY_ID = 89985393  # the id in add_recipe_response.txt
 
 
 class TestEditRecipe:
     def run(self, client, food=EDIT_FOOD, extra_foods=None, in_use=False,
-            add_response=None, **changes):
+            add_response=None, reread=None, copy=None, **changes):
         foods = dict(FOODS)
         foods.update(extra_foods or {})
         foods[RID] = food
-        foods[COPY_ID] = RECIPE_FOOD
+        name = changes.get("name") or "MCP edit test 2"
+        foods[COPY_ID] = copy if copy is not None else {
+            **RECIPE_FOOD, "owner": 18111351, "name": name.strip(), "retired": False}
         fetched, sent = [], []
 
         def rest(url, params=None):
             fid = int(url.rsplit("/", 1)[1])
             fetched.append(fid)
+            if fid == RID and fetched.count(RID) > 1 and reread is not None:
+                return reread
             return foods[fid]
 
         def post(body):
@@ -382,8 +421,8 @@ class TestEditRecipe:
             if "|getFoodUsage|" in body:
                 return USAGE.format(n=1 if in_use else 0)
             if "|addFood|" in body:
-                name = changes.get("name") or "MCP edit test 2"
-                return add_response or RESPONSE.replace('"MCP client test"', json.dumps(name))
+                return add_response or RESPONSE.replace('"MCP client test"',
+                                                        json.dumps(name.strip()))
             return "//OK[[],0,7]"
 
         with patch.object(client, "_rest_get_json", side_effect=rest), \
@@ -393,7 +432,8 @@ class TestEditRecipe:
 
     def test_servings_only_keeps_everything_else(self, client):
         result, sent, fetched = self.run(client, servings=4)
-        assert fetched == [RID]  # no ingredient lookups: nutrients are kept
+        # No ingredient lookups (nutrients are kept); a re-read before saving.
+        assert fetched == [RID, RID]
         assert "|getFoodUsage|" in sent[0] and sent[0].endswith("|18111351|89987076|")
         assert len(sent) == 2
         body = sent[1]
@@ -422,7 +462,7 @@ class TestEditRecipe:
             client, extra_foods={7: new},
             ingredients=[{"food_source_id": OATS, "grams": 50},
                          {"food_source_id": 7, "grams": 30}])
-        assert fetched == [RID, OATS, 7]
+        assert fetched == [RID, OATS, 7, RID]
         body = sent[1]
         # Oats keeps its saved id and display unit; the egg is gone; Thing is new.
         assert "|9|2|11|50|464877|c4uJT|1073268|0|11|30|7|A|70|0|12|1|" in body
@@ -458,6 +498,24 @@ class TestEditRecipe:
         {"ingredients": [{"id": 1, "foodId": 2, "grams": "5", "measureId": 3,
                           "translationId": 0}]},
         {"nutrients": [{"id": 208, "amount": None}]},
+        {"nutrients": []},
+        {"nutrients": [{"id": 208, "amount": math.nan, "type": "PRIMARY"}]},
+        {"nutrients": [{"id": 208, "amount": 1, "type": "ALTERNATIVE"}]},
+        {"ingredients": [{"id": 1, "foodId": 2, "grams": math.inf, "measureId": 3,
+                          "translationId": 0}]},
+        {"meal": True},
+        {"source": "USDA"},
+        {"sourceReference": "x"},
+        {"measures": [{**EDIT_FOOD["measures"][0], "translations": [{"name": "Gramm"}]}]
+         + EDIT_FOOD["measures"][1:]},
+        {"measures": [{**EDIT_FOOD["measures"][0], "amount": 2.0}] + EDIT_FOOD["measures"][1:]},
+        {"measures": [{**EDIT_FOOD["measures"][0], "type": "Weight"}]
+         + EDIT_FOOD["measures"][1:]},
+        {"measures": [{**EDIT_FOOD["measures"][0], "derivable": True}]
+         + EDIT_FOOD["measures"][1:]},
+        {"measures": EDIT_FOOD["measures"][:1] + [{**EDIT_FOOD["measures"][1], "value": math.inf}]
+         + EDIT_FOOD["measures"][2:]},
+        {"measures": EDIT_FOOD["measures"][:2] + [{**EDIT_FOOD["measures"][2], "value": 2.0}]},
     ])
     def test_refuses_recipes_it_cannot_save_back(self, client, patch_food):
         with pytest.raises(ValueError, match="Recipe 89987076"):
@@ -492,6 +550,36 @@ class TestEditRecipe:
     def test_rejects_bad_id(self, client, rid):
         with pytest.raises(ValueError):
             client.edit_recipe(rid, servings=2)
+
+    def test_response_for_another_food_is_refused(self, client):
+        with pytest.raises(ValueError, match="Recipe 89987076"):
+            self.run(client, food={**EDIT_FOOD, "id": 5}, servings=4)
+
+    @pytest.mark.parametrize("in_use", [False, True])
+    def test_changed_since_read_saves_nothing(self, client, in_use):
+        later = {**EDIT_FOOD, "lastModified": EDIT_FOOD["lastModified"] + 1000}
+        with pytest.raises(RuntimeError, match="changed"):
+            _, sent, _ = self.run(client, reread=later, in_use=in_use, servings=4)
+
+    def test_changed_since_read_sends_no_write(self, client):
+        later = {**EDIT_FOOD, "lastModified": EDIT_FOOD["lastModified"] + 1000}
+        sent = []
+
+        def rest(url, params=None):
+            sent.append(("get", url))
+            return EDIT_FOOD if len(sent) == 1 else later
+
+        def post(body):
+            sent.append(("post", body))
+            return USAGE.format(n=1)
+
+        with patch.object(client, "_rest_get_json", side_effect=rest), \
+                patch.object(client, "_gwt_post", side_effect=post):
+            with pytest.raises(RuntimeError):
+                client.edit_recipe(RID, servings=4)
+        posts = [b for kind, b in sent if kind == "post"]
+        assert not any("|editFood|" in b or "|addFood|" in b or "|retireFood|" in b
+                       for b in posts)
 
     def test_tool(self):
         from cronometer_mcp import server
@@ -560,7 +648,45 @@ class TestEditLoggedRecipe:
         with pytest.raises(RuntimeError, match="was not retired"):
             self.run(client, in_use=True, servings=4, add_response="//OK[[],0,7]")
 
-    def test_failed_retire_names_both_recipes(self, client):
+    @pytest.mark.parametrize("copy", [
+        {**RECIPE_FOOD, "owner": 18111351, "name": "Other", "retired": False},
+        {**RECIPE_FOOD, "owner": 5, "name": "MCP edit test 2", "retired": False},
+        {**RECIPE_FOOD, "owner": 18111351, "name": "MCP edit test 2", "retired": True},
+        {**RECIPE_FOOD, "id": 1, "owner": 18111351, "name": "MCP edit test 2"},
+        {**RECIPE_FOOD, "foodType": "FOOD", "owner": 18111351, "name": "MCP edit test 2"},
+        [],
+    ])
+    def test_unconfirmed_copy_id_does_not_retire(self, client, copy):
+        # A parsed id that does not read back as the new recipe (the response
+        # layout shifted onto some other id) must never reach retireFood.
+        with pytest.raises(RuntimeError, match="was not retired") as e:
+            self.run(client, in_use=True, servings=4, copy=copy)
+        assert "MCP edit test 2" in str(e.value)
+
+    def test_copy_id_equal_to_old_id_does_not_retire(self, client):
+        response = RESPONSE.replace('"MCP client test"', '"MCP edit test 2"').replace(
+            str(COPY_ID), str(RID))
+        sent = []
+
+        def post(body):
+            sent.append(body)
+            if "|getFoodUsage|" in body:
+                return USAGE.format(n=1)
+            return response
+
+        with patch.object(client, "_rest_get_json", return_value=EDIT_FOOD), \
+                patch.object(client, "_gwt_post", side_effect=post):
+            with pytest.raises(RuntimeError, match="was not retired"):
+                client.edit_recipe(RID, servings=4)
+        assert not any("|retireFood|" in b for b in sent)
+
+    def test_failed_retire_says_old_recipe_state_is_unknown(self, client):
+        copy = {**RECIPE_FOOD, "owner": 18111351, "name": "MCP edit test 2",
+                "retired": False}
+
+        def rest(url, params=None):
+            return copy if url.endswith(f"/{COPY_ID}") else EDIT_FOOD
+
         def post(body):
             if "|getFoodUsage|" in body:
                 return USAGE.format(n=1)
@@ -568,10 +694,12 @@ class TestEditLoggedRecipe:
                 return RESPONSE.replace('"MCP client test"', '"MCP edit test 2"')
             raise RuntimeError("GWT-RPC call failed")
 
-        with patch.object(client, "_rest_get_json", return_value=EDIT_FOOD), \
+        with patch.object(client, "_rest_get_json", side_effect=rest), \
                 patch.object(client, "_gwt_post", side_effect=post):
-            with pytest.raises(RuntimeError, match=f"new recipe {COPY_ID}.*{RID}"):
+            with pytest.raises(RuntimeError, match=f"new recipe {COPY_ID}.*{RID}") as e:
                 client.edit_recipe(RID, servings=4)
+        msg = str(e.value)
+        assert "may" in msg and "get_food" in msg and "Both now exist" not in msg
 
     def test_retired_recipe_is_refused(self, client):
         with pytest.raises(ValueError, match="retired"):

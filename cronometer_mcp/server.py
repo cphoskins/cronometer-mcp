@@ -618,7 +618,8 @@ def delete_recipe(recipe_id: int) -> str:
     """Delete one of your custom recipes.
 
     Refuses anything that is not a recipe owned by this account, so it
-    cannot delete custom foods or meals.
+    cannot delete custom foods or meals. Also refuses a recipe that is
+    retired or logged in the diary, since those entries use it.
 
     Args:
         recipe_id: The recipe_id returned by create_recipe.
