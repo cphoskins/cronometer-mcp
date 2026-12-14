@@ -182,13 +182,16 @@ class TestCreateRecipe:
         post.assert_not_called()
 
     @pytest.mark.parametrize("food", [
-        {"nutrients": None, "measures": []},
-        {"nutrients": [{"id": 208, "amount": "1"}], "measures": []},
-        {"nutrients": [{"id": True, "amount": 1}], "measures": []},
-        {"nutrients": [], "measures": [], "defaultMeasureId": 5},
-        {"nutrients": [{"id": 208, "amount": math.nan}], "measures": [], "defaultMeasureId": 5},
-        {"nutrients": [{"id": 208, "amount": math.inf}], "measures": [], "defaultMeasureId": 5},
-        {"nutrients": [{"id": 208, "amount": 1}], "measures": [], "defaultMeasureId": None},
+        {"id": 7, "nutrients": None, "measures": []},
+        {"id": 7, "nutrients": [{"id": 208, "amount": "1"}], "measures": []},
+        {"id": 7, "nutrients": [{"id": True, "amount": 1}], "measures": []},
+        {"id": 7, "nutrients": [], "measures": [], "defaultMeasureId": 5},
+        {"id": 7, "nutrients": [{"id": 208, "amount": math.nan}], "measures": [], "defaultMeasureId": 5},
+        {"id": 7, "nutrients": [{"id": 208, "amount": math.inf}], "measures": [], "defaultMeasureId": 5},
+        {"id": 7, "nutrients": [{"id": 208, "amount": 1}], "measures": [], "defaultMeasureId": None},
+        # A valid food, but not the one asked for (foreign measure and values).
+        {"id": 999, "nutrients": [{"id": 208, "amount": 900}],
+         "measures": [{"id": 77, "name": "g", "value": 1}]},
         [],
     ])
     def test_malformed_food_is_not_saved(self, client, food):
@@ -248,6 +251,7 @@ class TestDeleteRecipe:
         {**SOUP, "id": 98},          # the response is for another food
         {k: v for k, v in SOUP.items() if k != "id"},
         {**SOUP, "retired": True},   # replaced by an edit; its entries use it
+        {**SOUP, "meal": True},      # a meal is stored as a RECIPE with meal=true
         [],
     ])
     def test_refuses_anything_else(self, client, food):
@@ -398,6 +402,17 @@ USAGE = USAGE_TEMPLATE
 COPY_ID = 89985393  # the id in add_recipe_response.txt
 
 
+def copy_food(name="MCP edit test 2", servings=4.0, serving_name="Serving",
+              ingredients=((EGG, 100.0), (OATS, 100.0)), **over):
+    """FOOD_URL's answer for the copy addFood saved: what _replace_recipe checks."""
+    g, serving, full = RECIPE_FOOD["measures"]
+    return {**RECIPE_FOOD, "owner": 18111351, "name": name, "retired": False,
+            "measures": [g, {**serving, "name": serving_name, "value": servings}, full],
+            "ingredients": None if ingredients is None else
+            [{"foodId": f, "grams": w} for f, w in ingredients],
+            **over}
+
+
 class TestEditRecipe:
     def run(self, client, food=EDIT_FOOD, extra_foods=None, in_use=False,
             add_response=None, reread=None, copy=None, **changes):
@@ -405,8 +420,15 @@ class TestEditRecipe:
         foods.update(extra_foods or {})
         foods[RID] = food
         name = changes.get("name") or "MCP edit test 2"
-        foods[COPY_ID] = copy if copy is not None else {
-            **RECIPE_FOOD, "owner": 18111351, "name": name.strip(), "retired": False}
+        if copy is None:
+            serving = next(m for m in food["measures"]
+                           if m["name"] not in ("g", "full recipe"))
+            ings = changes.get("ingredients")
+            copy = copy_food(
+                name.strip(), changes.get("servings", serving["value"]), serving["name"],
+                [(i["food_source_id"], i["grams"]) for i in ings] if ings else
+                [(i["foodId"], i["grams"]) for i in food["ingredients"]])
+        foods[COPY_ID] = copy
         fetched, sent = [], []
 
         def rest(url, params=None):
@@ -561,6 +583,19 @@ class TestEditRecipe:
         with pytest.raises(RuntimeError, match="changed"):
             _, sent, _ = self.run(client, reread=later, in_use=in_use, servings=4)
 
+    @pytest.mark.parametrize("in_use", [False, True])
+    @pytest.mark.parametrize("over", [{"id": 5}, {"foodType": "FOOD"}])
+    def test_reread_for_another_food_saves_nothing(self, client, in_use, over):
+        with pytest.raises(RuntimeError, match="changed"):
+            self.run(client, reread={**EDIT_FOOD, **over}, in_use=in_use, servings=4)
+
+    def test_ingredient_response_for_another_food_is_refused(self, client):
+        new = {"id": 999, "nutrients": [{"id": 208, "amount": 900}],
+               "measures": [{"id": 77, "name": "g", "value": 1}]}
+        with pytest.raises(ValueError, match="Food 7"):
+            self.run(client, extra_foods={7: new},
+                     ingredients=[{"food_source_id": 7, "grams": 30}])
+
     def test_changed_since_read_sends_no_write(self, client):
         later = {**EDIT_FOOD, "lastModified": EDIT_FOOD["lastModified"] + 1000}
         sent = []
@@ -649,12 +684,19 @@ class TestEditLoggedRecipe:
             self.run(client, in_use=True, servings=4, add_response="//OK[[],0,7]")
 
     @pytest.mark.parametrize("copy", [
-        {**RECIPE_FOOD, "owner": 18111351, "name": "Other", "retired": False},
-        {**RECIPE_FOOD, "owner": 5, "name": "MCP edit test 2", "retired": False},
-        {**RECIPE_FOOD, "owner": 18111351, "name": "MCP edit test 2", "retired": True},
-        {**RECIPE_FOOD, "id": 1, "owner": 18111351, "name": "MCP edit test 2"},
-        {**RECIPE_FOOD, "foodType": "FOOD", "owner": 18111351, "name": "MCP edit test 2"},
+        copy_food("Other"),
+        copy_food(owner=5),
+        copy_food(retired=True),
+        copy_food(id=1),
+        copy_food(foodType="FOOD"),
         [],
+        # Same name and owner, but not what was just saved: another recipe.
+        copy_food(servings=3.0),
+        copy_food(serving_name="bowl"),
+        copy_food(ingredients=((EGG, 100.0),)),
+        copy_food(ingredients=((EGG, 100.0), (OATS, 50.0))),
+        copy_food(ingredients=((OATS, 100.0), (EGG, 100.0))),
+        copy_food(ingredients=None),
     ])
     def test_unconfirmed_copy_id_does_not_retire(self, client, copy):
         # A parsed id that does not read back as the new recipe (the response
@@ -681,8 +723,7 @@ class TestEditLoggedRecipe:
         assert not any("|retireFood|" in b for b in sent)
 
     def test_failed_retire_says_old_recipe_state_is_unknown(self, client):
-        copy = {**RECIPE_FOOD, "owner": 18111351, "name": "MCP edit test 2",
-                "retired": False}
+        copy = copy_food()
 
         def rest(url, params=None):
             return copy if url.endswith(f"/{COPY_ID}") else EDIT_FOOD

@@ -1724,6 +1724,9 @@ class CronometerClient:
     @staticmethod
     def _recipe_ingredient(food_source_id: int, grams: float, food) -> tuple[dict, dict]:
         """Check one ingredient's REST food; return (ingredient, per-100 g nutrients)."""
+        if isinstance(food, dict) and food.get("id") != food_source_id:
+            raise ValueError(
+                f"Food {food_source_id}: the response is for food {food.get('id')!r}")
         if (not isinstance(food, dict) or not isinstance(food.get("nutrients"), list)
                 or not food["nutrients"]):
             raise ValueError(f"Food {food_source_id}: no nutrients list in response")
@@ -2062,7 +2065,8 @@ class CronometerClient:
 
         replace = not update_logged_entries and self.food_in_use(recipe_id)
         again = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
-        if (not isinstance(again, dict)
+        if (not isinstance(again, dict) or again.get("id") != recipe_id
+                or again.get("foodType") != "RECIPE"
                 or again.get("lastModified") != current["last_modified"]):
             raise RuntimeError(
                 f"Recipe {recipe_id} changed while this edit was being prepared; "
@@ -2144,7 +2148,8 @@ class CronometerClient:
             serving_name=serving_name,
         )
         new_id = self._parse_add_recipe(self._gwt_post(body), name)
-        if new_id is None or new_id == old_id or not self._is_new_recipe(new_id, name):
+        if (new_id is None or new_id == old_id
+                or not self._is_new_recipe(new_id, name, servings, serving_name, parts)):
             raise RuntimeError(
                 f"Saved the edit as a new recipe named {name!r} but could not confirm "
                 f"its id, so recipe {old_id} was not retired. Find the new one with "
@@ -2167,17 +2172,38 @@ class CronometerClient:
         logger.info("Replaced recipe %s with %s", old_id, new_id)
         return new_id
 
-    def _is_new_recipe(self, new_id: int, name: str) -> bool:
-        """Whether new_id reads back as the recipe addFood just saved."""
+    def _is_new_recipe(self, new_id: int, name: str, servings: float,
+                       serving_name: str, parts: list[dict]) -> bool:
+        """Whether new_id reads back as the recipe addFood just saved.
+
+        Names are not unique, so the servings and the ingredient list (ids and
+        grams, in order) must match too.
+        """
         try:
             food = self._rest_get_json(FOOD_URL.format(food_source_id=new_id))
         except Exception as e:  # noqa: BLE001 - unconfirmed, so nothing is retired
             logger.warning("Could not read new recipe %s: %s", new_id, e)
             return False
-        return (isinstance(food, dict) and food.get("id") == new_id
+        if not (isinstance(food, dict) and food.get("id") == new_id
                 and food.get("foodType") == "RECIPE"
                 and str(food.get("owner")) == str(self.user_id)
-                and food.get("name") == name and food.get("retired") is False)
+                and food.get("name") == name and food.get("retired") is False
+                and isinstance(food.get("measures"), list)
+                and isinstance(food.get("ingredients"), list)):
+            return False
+
+        def same(a, b) -> bool:
+            return (isinstance(a, (int, float)) and not isinstance(a, bool)
+                    and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-6))
+
+        saved_servings = [m.get("value") for m in food["measures"]
+                          if isinstance(m, dict) and m.get("name") == serving_name]
+        saved = [(i.get("foodId"), i.get("grams")) if isinstance(i, dict) else None
+                 for i in food["ingredients"]]
+        return (len(saved_servings) == 1 and same(saved_servings[0], servings)
+                and len(saved) == len(parts)
+                and all(s is not None and s[0] == p["food_source_id"]
+                        and same(s[1], p["grams"]) for s, p in zip(saved, parts)))
 
     def recipe_gram_unit(self, recipe_id: int) -> int:
         """The id of a recipe's "g" unit: the food_id to log it by weight with.
@@ -2247,10 +2273,10 @@ class CronometerClient:
         food = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
         if not isinstance(food, dict) or food.get("id") != recipe_id:
             raise ValueError(f"Food {recipe_id}: unexpected response")
-        if food.get("foodType") != "RECIPE":
+        if food.get("foodType") != "RECIPE" or food.get("meal"):
             raise ValueError(
-                f"Food {recipe_id} is not a recipe (foodType={food.get('foodType')!r}); "
-                "not deleting it"
+                f"Food {recipe_id} is not a recipe (foodType={food.get('foodType')!r}, "
+                f"meal={food.get('meal')!r}); not deleting it"
             )
         self.authenticate()
         if str(food.get("owner")) != str(self.user_id):
