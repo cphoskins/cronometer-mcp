@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.cphoskins/cronometer -->
 
-An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that provides access to your [Cronometer](https://cronometer.com/) nutrition data. Pull detailed food logs, daily macro/micro summaries, manage diary entries, fasting, biometrics, and recurring foods — all from Claude, Cursor, or any MCP-compatible client.
+An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that provides access to your [Cronometer](https://cronometer.com/) nutrition data. Pull detailed food logs, daily macro/micro summaries, manage diary entries, custom recipes, fasting, biometrics, and recurring foods — all from Claude, Cursor, or any MCP-compatible client.
 
 **Requires a Cronometer Gold account** (or any paid tier that supports web login).
 
@@ -12,6 +12,7 @@ An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that 
 - **Daily nutrition** — daily calorie, protein, carb, fat, and fiber totals
 - **Micronutrients** — detailed vitamin/mineral breakdown with period averages
 - **Diary management** — add/remove food entries, copy entire days, mark days complete
+- **Recipes** — create, edit, and delete custom recipes, then log them by weight
 - **Recurring foods** — create, list, and delete repeat items that auto-log on selected days
 - **Macro targets** — read/write daily targets, create templates, set weekly schedules
 - **Fasting** — view history and stats, cancel or delete fasts
@@ -91,9 +92,9 @@ If you installed from source with `pip install -e .`, you can also use the full 
 
 Set `CRONOMETER_READ_ONLY=1` (also accepts `true` or `yes`) in the server's `env` to expose only the
 read tools. The 16 tools that change your Cronometer account are not registered at all, so the
-client never sees them: adding or removing food entries, macro targets, schedules and templates,
-fasts, biometrics, copy day, mark day complete, and repeat items. `sync_cronometer` stays available;
-it only writes files on your machine.
+client never sees them: adding or removing food entries, creating, editing or deleting recipes,
+macro targets, schedules and templates, fasts, biometrics, copy day, mark day complete, and repeat
+items. `sync_cronometer` stays available; it only writes files on your machine.
 
 This limits what the server offers, not what your credentials can do. Cronometer has no read-only
 login, so the password in `env` still has full access to the account.
