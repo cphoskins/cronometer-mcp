@@ -1,0 +1,566 @@
+{
+ "id": 89987076,
+ "owner": 18111351,
+ "name": "MCP edit test 2",
+ "category": null,
+ "source": "Custom",
+ "sourceReference": "Custom",
+ "retired": false,
+ "labelType": "AMERICAN_2016",
+ "defaultMeasureId": 337861828,
+ "meal": false,
+ "measures": [
+  {
+   "id": 337861830,
+   "name": "g",
+   "value": 200.0,
+   "amount": 1.0,
+   "type": "Recipe",
+   "derived": false,
+   "derivable": false,
+   "hidden": false,
+   "translations": []
+  },
+  {
+   "id": 337861829,
+   "name": "Serving",
+   "value": 3.0,
+   "amount": 1.0,
+   "type": "Recipe",
+   "derived": false,
+   "derivable": false,
+   "hidden": false,
+   "translations": []
+  },
+  {
+   "id": 337861828,
+   "name": "full recipe",
+   "value": 1.0,
+   "amount": 1.0,
+   "type": "Recipe",
+   "derived": false,
+   "derivable": false,
+   "hidden": false,
+   "translations": []
+  }
+ ],
+ "nutrients": [
+  {
+   "id": 512,
+   "amount": 0.58399999,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 513,
+   "amount": 1.29800001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 514,
+   "amount": 2.5460000000000003,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 515,
+   "amount": 4.503,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 516,
+   "amount": 1.07400001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 517,
+   "amount": 0.96300002,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 262,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 518,
+   "amount": 1.67600002,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 521,
+   "amount": 0.005,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 269,
+   "amount": 1.36,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10001,
+   "amount": 0.19899999999999998,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10002,
+   "amount": 3.7859999999999996,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10003,
+   "amount": 0.37,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10004,
+   "amount": 35.2175,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10005,
+   "amount": 49.2,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10007,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10008,
+   "amount": 104.4,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10009,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10011,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 10012,
+   "amount": 9.5,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 287,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 291,
+   "amount": 10.5875,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 295,
+   "amount": 4.9,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 297,
+   "amount": 5.5,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 301,
+   "amount": 102.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 303,
+   "amount": 6.09,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 304,
+   "amount": 138.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 305,
+   "amount": 585.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 306,
+   "amount": 488.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 307,
+   "amount": 143.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 309,
+   "amount": 4.03,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 312,
+   "amount": 0.5,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 313,
+   "amount": 1.1,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 315,
+   "amount": 3.262,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 317,
+   "amount": 56.099999999999994,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 319,
+   "amount": 160.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 320,
+   "amount": 160.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 321,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 322,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 323,
+   "amount": 1.47,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 324,
+   "amount": 82.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 334,
+   "amount": 9.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 337,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 338,
+   "amount": 683.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 851,
+   "amount": 0.133,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 341,
+   "amount": 0.04,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 853,
+   "amount": 0.022,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 342,
+   "amount": 0.62,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 343,
+   "amount": 0.06,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 601,
+   "amount": 372.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 605,
+   "amount": 0.038,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 606,
+   "amount": 4.236,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 621,
+   "amount": 0.058,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 629,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 645,
+   "amount": 5.638000000000001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 646,
+   "amount": 4.211,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 401,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 404,
+   "amount": 0.446,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 405,
+   "amount": 0.612,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 406,
+   "amount": 1.068,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 410,
+   "amount": 2.653,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 415,
+   "amount": 0.30500000000000005,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 417,
+   "amount": 79.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 418,
+   "amount": 0.89,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 675,
+   "amount": 3.731,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 421,
+   "amount": 334.2,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 430,
+   "amount": 2.3000000099999998,
+   "type": "PRIMARY"
+  },
+  {
+   "id": -1205,
+   "amount": 58.7925,
+   "type": "PRIMARY"
+  },
+  {
+   "id": -203,
+   "amount": 101.40015167775441,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 203,
+   "amount": 26.060000000000002,
+   "type": "PRIMARY"
+  },
+  {
+   "id": -204,
+   "amount": 134.96585996957916,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 204,
+   "amount": 15.399999999999999,
+   "type": "PRIMARY"
+  },
+  {
+   "id": -205,
+   "amount": 285.5240783526665,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 205,
+   "amount": 69.38,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 207,
+   "amount": 2.77,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 208,
+   "amount": 522.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 209,
+   "amount": 53.910000000000004,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 210,
+   "amount": 0.9900000000000001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 211,
+   "amount": 0.37,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 212,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 213,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 214,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": -221,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 221,
+   "amount": 0.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 501,
+   "amount": 0.349,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 246,
+   "amount": 680.0,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 502,
+   "amount": 0.93799999,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 503,
+   "amount": 1.174,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 504,
+   "amount": 2.066,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 505,
+   "amount": 1.5490000000000002,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 506,
+   "amount": 0.587,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 507,
+   "amount": 0.72700001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 508,
+   "amount": 1.3450000100000001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 509,
+   "amount": 0.8940000100000001,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 510,
+   "amount": 1.54599998,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 255,
+   "amount": 86.4,
+   "type": "PRIMARY"
+  },
+  {
+   "id": 511,
+   "amount": 1.6699999900000002,
+   "type": "PRIMARY"
+  }
+ ],
+ "properties": {
+  "advancedServingSize": "false"
+ },
+ "ingredients": [
+  {
+   "id": 484631122,
+   "foodId": 1234,
+   "grams": 100.0,
+   "value": 100.0,
+   "measureId": 3776,
+   "translationId": 0
+  },
+  {
+   "id": 484631123,
+   "foodId": 464877,
+   "grams": 100.0,
+   "value": 100.0,
+   "measureId": 1073268,
+   "translationId": 0
+  }
+ ],
+ "barcodes": [],
+ "foodTags": [],
+ "translations": [
+  {
+   "name": "MCP edit test 2",
+   "languageCode": "en",
+   "translationId": 99962532
+  }
+ ],
+ "lastModified": 1797265703000,
+ "foodType": "RECIPE"
+}

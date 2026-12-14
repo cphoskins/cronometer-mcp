@@ -471,6 +471,10 @@ def search_foods(query: str) -> str:
     Returns matching foods with their IDs and source information needed
     to add a serving (food_id, food_source_id).
 
+    For a custom recipe (type "RECIPE") the food_id here counts whole
+    recipes, so don't log it by weight: use get_recipe_food_id for the
+    food_id that add_food_entry takes with weight_grams.
+
     Args:
         query: Food name or keyword to search for (e.g. "eggs", "chicken breast").
     """
@@ -511,6 +515,122 @@ def get_food_details(food_source_id: int) -> str:
             "measures": result["measures"],
         }
         return json.dumps(output, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
+
+
+@_write_tool
+def create_recipe(name: str, servings: float, ingredients: list[dict]) -> str:
+    """Create a custom recipe from a list of ingredients and a serving count.
+
+    Use search_foods to find each ingredient's food_source_id, and
+    get_food_details to turn a measure (e.g. "1 large egg") into grams.
+    Nutrition is computed from the ingredients, as Cronometer's recipe editor
+    does. To log it, call add_food_entry with the returned food_id,
+    food_source_id=recipe_id and weight_grams = serving_grams x servings
+    eaten. (search_foods' food_id for a recipe counts whole recipes.)
+
+    Args:
+        name: Recipe name.
+        servings: How many servings the whole recipe makes (e.g. 4).
+        ingredients: List of {"food_source_id": int, "grams": float}, one per
+                     ingredient, with the amount in the whole recipe.
+    """
+    try:
+        client = _get_client()
+        result = client.create_recipe(name, servings, ingredients)
+        return json.dumps({
+            "status": "success",
+            "recipe": result,
+            "note": "Log it with add_food_entry(food_id=food_id, "
+                    "food_source_id=recipe_id, weight_grams=serving_grams for one "
+                    "serving). Remove the recipe with delete_recipe if needed.",
+        }, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
+
+
+@_write_tool
+def edit_recipe(
+    recipe_id: int,
+    name: str | None = None,
+    servings: float | None = None,
+    ingredients: list[dict] | None = None,
+    update_logged_entries: bool = False,
+) -> str:
+    """Change one of your recipes: its name, serving count and/or ingredients.
+
+    Give only what changes. ingredients replaces the whole list: pass every
+    ingredient the recipe should have, as {"food_source_id": int, "grams":
+    float} for the whole recipe (search_foods for ids, get_food_details for
+    grams). Nutrition is recomputed from the ingredients. Recipes with notes,
+    barcodes, tags, advanced serving sizes or other languages are refused,
+    since saving would drop those.
+
+    Args:
+        recipe_id: The recipe's food_source_id (from create_recipe or search_foods).
+        name: New name; omit to keep it.
+        servings: New number of servings the whole recipe makes; omit to keep it.
+        ingredients: Complete new ingredient list; omit to keep the current one.
+        update_logged_entries: Whether entries already in the diary change
+            too, like Cronometer's "Update old entries?" prompt. False (the
+            default) keeps past days as they were: if the recipe is logged,
+            the edit is saved as a new recipe with a NEW recipe_id and food_id
+            (use those from now on) and the old one is retired. True edits it
+            in place, rewriting past entries (an entry is a share of the
+            recipe, so its grams scale with the recipe's total weight).
+    """
+    try:
+        client = _get_client()
+        result = client.edit_recipe(recipe_id, name=name, servings=servings,
+                                    ingredients=ingredients,
+                                    update_logged_entries=update_logged_entries)
+        return json.dumps({"status": "success", "recipe": result}, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
+
+
+@_tool
+def get_recipe_food_id(recipe_id: int) -> str:
+    """Get the food_id to log one of your recipes with add_food_entry.
+
+    search_foods' food_id for a recipe counts whole recipes, so logging it by
+    weight goes wrong. Pass the food_id returned here, food_source_id=recipe_id
+    and the weight eaten as weight_grams (see get_food_details for the
+    recipe's "Serving" weight).
+
+    Args:
+        recipe_id: The recipe's food_source_id from search_foods or create_recipe.
+    """
+    try:
+        client = _get_client()
+        return json.dumps({
+            "status": "success",
+            "recipe_id": recipe_id,
+            "food_id": client.recipe_gram_unit(recipe_id),
+        }, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
+
+
+@_write_tool
+def delete_recipe(recipe_id: int) -> str:
+    """Delete one of your custom recipes.
+
+    Refuses anything that is not a recipe owned by this account, so it
+    cannot delete custom foods or meals.
+
+    Args:
+        recipe_id: The recipe_id returned by create_recipe.
+    """
+    try:
+        client = _get_client()
+        name = client.delete_recipe(recipe_id)
+        return json.dumps({
+            "status": "success",
+            "message": f"Deleted recipe '{name}' ({recipe_id}).",
+            "recipe_id": recipe_id,
+        }, indent=2)
     except Exception as e:
         return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
 
