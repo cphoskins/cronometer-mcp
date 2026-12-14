@@ -12,6 +12,7 @@ import csv
 import io
 import json
 import logging
+import math
 import os
 import pickle
 import re
@@ -457,6 +458,8 @@ def _gwt_escape(s: str) -> str:
 def _gwt_number(x: float) -> str:
     """Format a number the way GWT's JS client does: 2, not 2.0."""
     x = float(x)
+    if not math.isfinite(x):
+        raise ValueError(f"Cannot send a non-finite number: {x!r}")
     if x.is_integer() and abs(x) < 1e15:
         return str(int(x))
     return repr(x)
@@ -1721,14 +1724,16 @@ class CronometerClient:
     @staticmethod
     def _recipe_ingredient(food_source_id: int, grams: float, food) -> tuple[dict, dict]:
         """Check one ingredient's REST food; return (ingredient, per-100 g nutrients)."""
-        if not isinstance(food, dict) or not isinstance(food.get("nutrients"), list):
+        if (not isinstance(food, dict) or not isinstance(food.get("nutrients"), list)
+                or not food["nutrients"]):
             raise ValueError(f"Food {food_source_id}: no nutrients list in response")
         per100: dict[int, float] = {}
         for n in food["nutrients"]:
             nid = n.get("id") if isinstance(n, dict) else None
             amount = n.get("amount") if isinstance(n, dict) else None
             if (not isinstance(nid, int) or isinstance(nid, bool)
-                    or not isinstance(amount, (int, float)) or isinstance(amount, bool)):
+                    or not isinstance(amount, (int, float)) or isinstance(amount, bool)
+                    or not math.isfinite(amount)):
                 raise ValueError(f"Food {food_source_id}: malformed nutrient {n!r}")
             # Primary and alternative values carry distinct ids; the web app
             # sums both kinds, so keep every one.
@@ -1865,10 +1870,16 @@ class CronometerClient:
 
         if not isinstance(food, dict):
             bad("could not be read")
+        if food.get("id") != recipe_id:
+            bad(f"could not be read (the response is for food {food.get('id')!r})")
         if food.get("foodType") != "RECIPE":
             bad(f"is not a recipe (foodType={food.get('foodType')!r})")
         if str(food.get("owner")) != str(self.user_id):
             bad("belongs to another account")
+        if food.get("meal"):
+            bad("is a meal")
+        if food.get("source") != "Custom" or food.get("sourceReference") != "Custom":
+            bad("is not a custom recipe")
         if food.get("retired"):
             bad("is retired (an edit replaced it with a newer recipe)")
         if food.get("comments"):
@@ -1891,17 +1902,24 @@ class CronometerClient:
         by_name = {}
         for m in measures:
             if (not isinstance(m, dict) or not self._int(m.get("id"))
-                    or m.get("derived") or m.get("hidden")
-                    or not isinstance(m.get("name"), str)):
+                    or m.get("derived") or m.get("hidden") or m.get("derivable")
+                    or not isinstance(m.get("name"), str)
+                    or m.get("translations") != [] or m.get("amount") != 1
+                    or m.get("type") != "Recipe"
+                    or isinstance(m.get("value"), bool)
+                    or not isinstance(m.get("value"), (int, float))
+                    or not 0 < m["value"] < 1e9):
                 bad("has a serving size this tool does not handle")
             by_name.setdefault(m["name"], m)
         g, full = by_name.pop("g", None), by_name.pop("full recipe", None)
         if g is None or full is None or len(by_name) != 1:
             bad("does not have exactly the g, serving and full recipe sizes")
+        if full["value"] != 1:
+            bad("has a full recipe size this tool does not handle")
         serving = next(iter(by_name.values()))
         servings = serving.get("value")
         if (isinstance(servings, bool) or not isinstance(servings, (int, float))
-                or servings <= 0):
+                or not 0 < servings < 1e6):
             bad("has no serving count")
         if not self._int(food.get("defaultMeasureId")) or not self._int(food.get("lastModified")):
             bad("is missing its default size or modification time")
@@ -1911,7 +1929,8 @@ class CronometerClient:
                     or not self._int(i.get("foodId")) or not self._int(i.get("measureId"))
                     or not self._int(i.get("translationId"))
                     or isinstance(i.get("grams"), bool)
-                    or not isinstance(i.get("grams"), (int, float)) or i["grams"] <= 0):
+                    or not isinstance(i.get("grams"), (int, float))
+                    or not 0 < i["grams"] < 1e6):
                 bad(f"has an ingredient this tool does not handle: {i!r}")
             ingredients.append({
                 "id": i["id"], "food_source_id": i["foodId"], "grams": float(i["grams"]),
@@ -1922,10 +1941,14 @@ class CronometerClient:
         nutrients = []
         for n in food.get("nutrients") or []:
             if (not isinstance(n, dict) or not self._int(n.get("id"))
+                    or n.get("type") != "PRIMARY"
                     or isinstance(n.get("amount"), bool)
-                    or not isinstance(n.get("amount"), (int, float))):
+                    or not isinstance(n.get("amount"), (int, float))
+                    or not math.isfinite(n["amount"])):
                 bad(f"has a nutrient this tool does not handle: {n!r}")
             nutrients.append((n["id"], n["amount"]))
+        if not nutrients:
+            bad("has no nutrients")
         return {
             "name": translations[0].get("name") or food.get("name") or "",
             "translation_id": translations[0]["translationId"],
@@ -1973,9 +1996,10 @@ class CronometerClient:
             plus ``logged_entries_updated`` and, when a new recipe replaced
             the old one, ``replaced_recipe_id``.
 
-        The recipe is read just before it is saved. Cronometer does not check
-        the lastModified it is sent (a stale one was accepted, 2026-12-14), so
-        an edit made elsewhere in between would be overwritten.
+        Cronometer does not check the lastModified it is sent (a stale one
+        was accepted, 2026-12-14), so the recipe is read again just before it
+        is saved, and nothing is saved if it changed. That narrows the window
+        for overwriting an edit made elsewhere; it does not close it.
         """
         if not self._int(recipe_id) or recipe_id <= 0:
             raise ValueError(f"recipe_id must be a positive integer, got {recipe_id!r}")
@@ -2036,7 +2060,15 @@ class CronometerClient:
             "logged_entries_updated": True,
         }
 
-        if not update_logged_entries and self.food_in_use(recipe_id):
+        replace = not update_logged_entries and self.food_in_use(recipe_id)
+        again = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
+        if (not isinstance(again, dict)
+                or again.get("lastModified") != current["last_modified"]):
+            raise RuntimeError(
+                f"Recipe {recipe_id} changed while this edit was being prepared; "
+                "nothing was saved. Read it again and retry."
+            )
+        if replace:
             new_id = self._replace_recipe(recipe_id, new_name, new_servings,
                                           current["serving_name"], parts, nutrients)
             result.update({
@@ -2112,10 +2144,10 @@ class CronometerClient:
             serving_name=serving_name,
         )
         new_id = self._parse_add_recipe(self._gwt_post(body), name)
-        if new_id is None:
+        if new_id is None or new_id == old_id or not self._is_new_recipe(new_id, name):
             raise RuntimeError(
-                f"Saved the edit as a new recipe named {name!r} but could not read its "
-                f"id, so recipe {old_id} was not retired. Find the new one with "
+                f"Saved the edit as a new recipe named {name!r} but could not confirm "
+                f"its id, so recipe {old_id} was not retired. Find the new one with "
                 f"search_foods, and delete one of the two."
             )
         try:
@@ -2128,11 +2160,24 @@ class CronometerClient:
             )
         except Exception as e:
             raise RuntimeError(
-                f"Saved the edit as new recipe {new_id}, but retiring the old "
-                f"recipe {old_id} failed ({e}). Both now exist."
+                f"Saved the edit as new recipe {new_id}, but the retire call for "
+                f"recipe {old_id} failed ({e}); it may or may not have been retired. "
+                f"Check recipe {old_id} with get_food (retired) before retrying."
             ) from e
         logger.info("Replaced recipe %s with %s", old_id, new_id)
         return new_id
+
+    def _is_new_recipe(self, new_id: int, name: str) -> bool:
+        """Whether new_id reads back as the recipe addFood just saved."""
+        try:
+            food = self._rest_get_json(FOOD_URL.format(food_source_id=new_id))
+        except Exception as e:  # noqa: BLE001 - unconfirmed, so nothing is retired
+            logger.warning("Could not read new recipe %s: %s", new_id, e)
+            return False
+        return (isinstance(food, dict) and food.get("id") == new_id
+                and food.get("foodType") == "RECIPE"
+                and str(food.get("owner")) == str(self.user_id)
+                and food.get("name") == name and food.get("retired") is False)
 
     def recipe_gram_unit(self, recipe_id: int) -> int:
         """The id of a recipe's "g" unit: the food_id to log it by weight with.
@@ -2191,7 +2236,8 @@ class CronometerClient:
         """Delete one of this account's custom recipes.
 
         Checks with FOOD_URL first that recipe_id is a recipe this account
-        owns: deleteFood would also delete custom foods and meals.
+        owns: deleteFood would also delete custom foods and meals. Refuses a
+        retired recipe or one logged anywhere, whose diary entries use it.
 
         Returns:
             The deleted recipe's name.
@@ -2199,7 +2245,7 @@ class CronometerClient:
         if not isinstance(recipe_id, int) or isinstance(recipe_id, bool) or recipe_id <= 0:
             raise ValueError(f"recipe_id must be a positive integer, got {recipe_id!r}")
         food = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
-        if not isinstance(food, dict):
+        if not isinstance(food, dict) or food.get("id") != recipe_id:
             raise ValueError(f"Food {recipe_id}: unexpected response")
         if food.get("foodType") != "RECIPE":
             raise ValueError(
@@ -2209,6 +2255,14 @@ class CronometerClient:
         self.authenticate()
         if str(food.get("owner")) != str(self.user_id):
             raise ValueError(f"Recipe {recipe_id} belongs to another account; not deleting it")
+        if food.get("retired") is not False:
+            raise ValueError(
+                f"Recipe {recipe_id} is retired (an edit replaced it) and diary entries "
+                "may use it; not deleting it")
+        if self.food_in_use(recipe_id):
+            raise ValueError(
+                f"Recipe {recipe_id} is logged in the diary; not deleting it. Remove "
+                "those entries first, or edit the recipe instead")
         body = (
             GWT_DELETE_FOOD
             .replace("{gwt_header}", self.gwt_header)
