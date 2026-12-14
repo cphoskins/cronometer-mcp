@@ -1,0 +1,1726 @@
+{
+ "1234": {
+  "id": 1234,
+  "name": "Egg, Whole, Raw, Fresh",
+  "defaultMeasureId": 3773,
+  "measures": [
+   {
+    "id": 3770,
+    "name": "cup (4.86 large eggs)",
+    "value": 243,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 15241,
+      "locale": "de",
+      "name": "Tasse (4.86 gro\u00dfe Eier)"
+     },
+     {
+      "translationId": 15242,
+      "locale": "en_GB",
+      "name": "cup (4.86 large eggs)"
+     },
+     {
+      "translationId": 15243,
+      "locale": "en_US",
+      "name": "cup (4.86 large eggs)"
+     },
+     {
+      "translationId": 15244,
+      "locale": "pt_BR",
+      "name": "x\u00edcara (4.86 ovos grandes)"
+     },
+     {
+      "translationId": 15245,
+      "locale": "fr",
+      "name": "tasse (4.86 gros \u0153ufs)"
+     },
+     {
+      "translationId": 15246,
+      "locale": "es",
+      "name": "taza (4.86 huevos grandes)"
+     }
+    ]
+   },
+   {
+    "id": 3772,
+    "name": "jumbo",
+    "value": 63,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 15247,
+      "locale": "de",
+      "name": "Jumbo"
+     },
+     {
+      "translationId": 15248,
+      "locale": "en_GB",
+      "name": "jumbo"
+     },
+     {
+      "translationId": 15249,
+      "locale": "en_US",
+      "name": "jumbo"
+     },
+     {
+      "translationId": 15250,
+      "locale": "pt_BR",
+      "name": "jumbo"
+     },
+     {
+      "translationId": 15251,
+      "locale": "fr",
+      "name": "g\u00e9ant"
+     },
+     {
+      "translationId": 15252,
+      "locale": "es",
+      "name": "jumbo"
+     }
+    ]
+   },
+   {
+    "id": 3771,
+    "name": "extra large",
+    "value": 56,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 15253,
+      "locale": "de",
+      "name": "extra gro\u00df"
+     },
+     {
+      "translationId": 15254,
+      "locale": "en_GB",
+      "name": "extra large"
+     },
+     {
+      "translationId": 15255,
+      "locale": "en_US",
+      "name": "extra large"
+     },
+     {
+      "translationId": 15256,
+      "locale": "pt_BR",
+      "name": "extragrande"
+     },
+     {
+      "translationId": 15257,
+      "locale": "fr",
+      "name": "tr\u00e8s grand"
+     },
+     {
+      "translationId": 15258,
+      "locale": "es",
+      "name": "extragrande"
+     }
+    ]
+   },
+   {
+    "id": 3773,
+    "name": "large",
+    "value": 50,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 15259,
+      "locale": "de",
+      "name": "gro\u00df"
+     },
+     {
+      "translationId": 15260,
+      "locale": "en_GB",
+      "name": "large"
+     },
+     {
+      "translationId": 15261,
+      "locale": "en_US",
+      "name": "large"
+     },
+     {
+      "translationId": 15262,
+      "locale": "pt_BR",
+      "name": "grande"
+     },
+     {
+      "translationId": 15263,
+      "locale": "fr",
+      "name": "grand"
+     },
+     {
+      "translationId": 15264,
+      "locale": "es",
+      "name": "grande"
+     }
+    ]
+   },
+   {
+    "id": 3774,
+    "name": "medium",
+    "value": 44,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 15265,
+      "locale": "de",
+      "name": "mittelgro\u00df"
+     },
+     {
+      "translationId": 15266,
+      "locale": "en_GB",
+      "name": "medium"
+     },
+     {
+      "translationId": 15267,
+      "locale": "en_US",
+      "name": "medium"
+     },
+     {
+      "translationId": 15268,
+      "locale": "pt_BR",
+      "name": "m\u00e9dio"
+     },
+     {
+      "translationId": 15269,
+      "locale": "fr",
+      "name": "moyen"
+     },
+     {
+      "translationId": 15270,
+      "locale": "es",
+      "name": "mediano"
+     }
+    ]
+   },
+   {
+    "id": 3775,
+    "name": "small",
+    "value": 38,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 15271,
+      "locale": "de",
+      "name": "klein"
+     },
+     {
+      "translationId": 15272,
+      "locale": "en_GB",
+      "name": "small"
+     },
+     {
+      "translationId": 15273,
+      "locale": "en_US",
+      "name": "small"
+     },
+     {
+      "translationId": 15274,
+      "locale": "pt_BR",
+      "name": "pequeno"
+     },
+     {
+      "translationId": 15275,
+      "locale": "fr",
+      "name": "petit"
+     },
+     {
+      "translationId": 15276,
+      "locale": "es",
+      "name": "peque\u00f1o"
+     }
+    ]
+   },
+   {
+    "id": 806003,
+    "name": "oz",
+    "value": 28.3495231,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": []
+   },
+   {
+    "id": 3776,
+    "name": "g",
+    "value": 1,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": []
+   }
+  ],
+  "nutrients": [
+   {
+    "id": 512,
+    "amount": 0.30899999,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 513,
+    "amount": 0.73500001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 514,
+    "amount": 1.329,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 515,
+    "amount": 1.673,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 516,
+    "amount": 0.43200001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 517,
+    "amount": 0.51200002,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 518,
+    "amount": 0.97100002,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 262,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 263,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 521,
+    "amount": 0.005,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 268,
+    "amount": 599,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 269,
+    "amount": 0.37,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10001,
+    "amount": 0.102,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10002,
+    "amount": 1.583,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10003,
+    "amount": 0.37,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 10004,
+    "amount": 21.53,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 10005,
+    "amount": 49.2,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10007,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 10008,
+    "amount": 4.4,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 10009,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 10011,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 10012,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 291,
+    "amount": 0.1875,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 295,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 297,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 301,
+    "amount": 56,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 303,
+    "amount": 1.75,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 304,
+    "amount": 12,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 305,
+    "amount": 198,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 306,
+    "amount": 138,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 307,
+    "amount": 142,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 309,
+    "amount": 1.29,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 312,
+    "amount": 0.072,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 313,
+    "amount": 1.1,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 315,
+    "amount": 0.028,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 317,
+    "amount": 30.7,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 573,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 318,
+    "amount": 540,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 319,
+    "amount": 160,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 320,
+    "amount": 160,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 321,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 322,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 578,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 323,
+    "amount": 1.05,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 324,
+    "amount": 82,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 325,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 326,
+    "amount": 2,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 328,
+    "amount": 2,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 334,
+    "amount": 9,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 337,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 338,
+    "amount": 503,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 851,
+    "amount": 0.036,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 852,
+    "amount": 0.001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 341,
+    "amount": 0.01,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 853,
+    "amount": 0.022,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 342,
+    "amount": 0.5,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 343,
+    "amount": 0.06,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 344,
+    "amount": 0.06,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 601,
+    "amount": 372,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 345,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 346,
+    "amount": 0.01,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 858,
+    "amount": 0.013,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 347,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 605,
+    "amount": 0.038,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 606,
+    "amount": 3.126,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 607,
+    "amount": 0.004,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 608,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 609,
+    "amount": 0.004,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 610,
+    "amount": 0.006,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 611,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 612,
+    "amount": 0.033,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 613,
+    "amount": 2.231,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 614,
+    "amount": 0.811,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 615,
+    "amount": 0.003,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 617,
+    "amount": 3.411,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 618,
+    "amount": 1.555,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 619,
+    "amount": 0.048,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 620,
+    "amount": 0.188,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 621,
+    "amount": 0.058,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 624,
+    "amount": 0.004,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 625,
+    "amount": 0.007,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 626,
+    "amount": 0.201,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 627,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 628,
+    "amount": 0.027,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 630,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 631,
+    "amount": 0.007,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 645,
+    "amount": 3.658,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 646,
+    "amount": 1.911,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 652,
+    "amount": 0.008,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 653,
+    "amount": 0.022,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 654,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 401,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 404,
+    "amount": 0.04,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 405,
+    "amount": 0.457,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 406,
+    "amount": 0.075,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 662,
+    "amount": 0.003,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 663,
+    "amount": 0.023,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 664,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 665,
+    "amount": 0.012,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 410,
+    "amount": 1.533,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 670,
+    "amount": 0.012,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 415,
+    "amount": 0.17,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 671,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 672,
+    "amount": 0.018,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 417,
+    "amount": 47,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 673,
+    "amount": 0.198,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 418,
+    "amount": 0.89,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 674,
+    "amount": 3.388,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 675,
+    "amount": 1.531,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 676,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 421,
+    "amount": 293.8,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 429,
+    "amount": 0.1,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 685,
+    "amount": 0.012,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 430,
+    "amount": 0.30000001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 687,
+    "amount": 0.012,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 431,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 432,
+    "amount": 47,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 689,
+    "amount": 0.023,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 435,
+    "amount": 47,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -1205,
+    "amount": 0.5325,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 693,
+    "amount": 0.026,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 695,
+    "amount": 0.012,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 697,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 454,
+    "amount": 0.3,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -203,
+    "amount": 54.688401677754406,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -204,
+    "amount": 85.66553996957917,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 203,
+    "amount": 12.56,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -205,
+    "amount": 2.646058352666431,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 204,
+    "amount": 9.51,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 205,
+    "amount": 0.72,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 207,
+    "amount": 1.06,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 208,
+    "amount": 143,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 209,
+    "amount": 0.1,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 211,
+    "amount": 0.37,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -221,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 221,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 501,
+    "amount": 0.167,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 502,
+    "amount": 0.55599999,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 246,
+    "amount": 0,
+    "type": "ALTERNATIVE"
+   },
+   {
+    "id": 503,
+    "amount": 0.671,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 504,
+    "amount": 1.086,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 505,
+    "amount": 0.912,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 506,
+    "amount": 0.38,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 507,
+    "amount": 0.27200001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 508,
+    "amount": 0.68000001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 509,
+    "amount": 0.49900001,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 510,
+    "amount": 0.85799998,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 255,
+    "amount": 76.15,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 511,
+    "amount": 0.81999999,
+    "type": "PRIMARY"
+   }
+  ],
+  "foodType": "FOOD"
+ },
+ "464877": {
+  "id": 464877,
+  "name": "Oatmeal, Regular or Quick, Dry",
+  "defaultMeasureId": 1073268,
+  "measures": [
+   {
+    "id": 1073266,
+    "name": "cup",
+    "value": 80.994375,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 345834,
+      "locale": "de",
+      "name": "Tasse"
+     },
+     {
+      "translationId": 345835,
+      "locale": "en_GB",
+      "name": "cup"
+     },
+     {
+      "translationId": 345836,
+      "locale": "en_US",
+      "name": "cup"
+     },
+     {
+      "translationId": 782741,
+      "locale": "it",
+      "name": "tazza"
+     },
+     {
+      "translationId": 345837,
+      "locale": "pt_BR",
+      "name": "x\u00edcara"
+     },
+     {
+      "translationId": 345838,
+      "locale": "fr",
+      "name": "tasse"
+     },
+     {
+      "translationId": 345839,
+      "locale": "es",
+      "name": "taza"
+     }
+    ]
+   },
+   {
+    "id": 9759426,
+    "name": "Serving",
+    "value": 45,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 345840,
+      "locale": "de",
+      "name": "Portion"
+     },
+     {
+      "translationId": 345841,
+      "locale": "en_GB",
+      "name": "Serving"
+     },
+     {
+      "translationId": 345842,
+      "locale": "en_US",
+      "name": "Serving"
+     },
+     {
+      "translationId": 782742,
+      "locale": "it",
+      "name": "porzione"
+     },
+     {
+      "translationId": 345843,
+      "locale": "pt_BR",
+      "name": "Por\u00e7\u00e3o"
+     },
+     {
+      "translationId": 345844,
+      "locale": "fr",
+      "name": "portion"
+     },
+     {
+      "translationId": 345845,
+      "locale": "es",
+      "name": "porci\u00f3n"
+     }
+    ]
+   },
+   {
+    "id": 1081478,
+    "name": "oz",
+    "value": 28.3495231,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": []
+   },
+   {
+    "id": 1073265,
+    "name": "tbsp",
+    "value": 5.062149840000001,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 345846,
+      "locale": "de",
+      "name": "EL"
+     },
+     {
+      "translationId": 345847,
+      "locale": "en_GB",
+      "name": "tbsp"
+     },
+     {
+      "translationId": 345848,
+      "locale": "en_US",
+      "name": "tbsp"
+     },
+     {
+      "translationId": 782743,
+      "locale": "it",
+      "name": "cucchiaio"
+     },
+     {
+      "translationId": 345849,
+      "locale": "pt_BR",
+      "name": "colher de sopa"
+     },
+     {
+      "translationId": 345850,
+      "locale": "fr",
+      "name": "c. \u00e0 soupe"
+     },
+     {
+      "translationId": 345851,
+      "locale": "es",
+      "name": "cda."
+     }
+    ]
+   },
+   {
+    "id": 1073264,
+    "name": "tsp",
+    "value": 1.6873814100000002,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": [
+     {
+      "translationId": 345852,
+      "locale": "de",
+      "name": "TL"
+     },
+     {
+      "translationId": 345853,
+      "locale": "en_GB",
+      "name": "tsp"
+     },
+     {
+      "translationId": 345854,
+      "locale": "en_US",
+      "name": "tsp"
+     },
+     {
+      "translationId": 782744,
+      "locale": "it",
+      "name": "cucchiaino"
+     },
+     {
+      "translationId": 345855,
+      "locale": "pt_BR",
+      "name": "colher de ch\u00e1"
+     },
+     {
+      "translationId": 345856,
+      "locale": "fr",
+      "name": "c. \u00e0 caf\u00e9"
+     },
+     {
+      "translationId": 345857,
+      "locale": "es",
+      "name": "cdta."
+     }
+    ]
+   },
+   {
+    "id": 1073268,
+    "name": "g",
+    "value": 1,
+    "amount": 1,
+    "type": "Weight",
+    "derived": false,
+    "derivable": false,
+    "hidden": false,
+    "translations": []
+   }
+  ],
+  "nutrients": [
+   {
+    "id": 512,
+    "amount": 0.275,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 513,
+    "amount": 0.563,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 514,
+    "amount": 1.217,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 515,
+    "amount": 2.83,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 516,
+    "amount": 0.642,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 517,
+    "amount": 0.451,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 645,
+    "amount": 1.98,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 262,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 518,
+    "amount": 0.705,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 646,
+    "amount": 2.3,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 269,
+    "amount": 0.99,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 401,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10001,
+    "amount": 0.097,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10002,
+    "amount": 2.203,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 404,
+    "amount": 0.406,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10004,
+    "amount": 13.6875,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 405,
+    "amount": 0.155,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 406,
+    "amount": 0.993,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10007,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10008,
+    "amount": 100,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10009,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 410,
+    "amount": 1.12,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 10012,
+    "amount": 9.5,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 287,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 415,
+    "amount": 0.135,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 417,
+    "amount": 32,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 418,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 291,
+    "amount": 10.4,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 675,
+    "amount": 2.2,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 421,
+    "amount": 40.4,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 295,
+    "amount": 4.9,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 297,
+    "amount": 5.5,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 301,
+    "amount": 46,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 430,
+    "amount": 2,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 303,
+    "amount": 4.34,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 304,
+    "amount": 126,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 305,
+    "amount": 387,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 306,
+    "amount": 350,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 307,
+    "amount": 1,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -1205,
+    "amount": 58.26,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 309,
+    "amount": 2.74,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 312,
+    "amount": 0.428,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 315,
+    "amount": 3.234,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 317,
+    "amount": 25.4,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 318,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 319,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 320,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 321,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 322,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 323,
+    "amount": 0.42,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 324,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 325,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 326,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -203,
+    "amount": 46.71175,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -204,
+    "amount": 49.30031999999999,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 203,
+    "amount": 13.5,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -205,
+    "amount": 282.87802000000005,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 204,
+    "amount": 5.89,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 205,
+    "amount": 68.66,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 334,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 207,
+    "amount": 1.71,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 208,
+    "amount": 379,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 209,
+    "amount": 53.81,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 337,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 210,
+    "amount": 0.99,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 338,
+    "amount": 180,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 211,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 851,
+    "amount": 0.097,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 212,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 213,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 341,
+    "amount": 0.03,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 853,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 214,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 342,
+    "amount": 0.12,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 343,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 601,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": -221,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 221,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 605,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 606,
+    "amount": 1.11,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 621,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 501,
+    "amount": 0.182,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 629,
+    "amount": 0,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 246,
+    "amount": 680,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 502,
+    "amount": 0.382,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 503,
+    "amount": 0.503,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 504,
+    "amount": 0.98,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 505,
+    "amount": 0.637,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 506,
+    "amount": 0.207,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 507,
+    "amount": 0.455,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 508,
+    "amount": 0.665,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 509,
+    "amount": 0.395,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 510,
+    "amount": 0.688,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 255,
+    "amount": 10.25,
+    "type": "PRIMARY"
+   },
+   {
+    "id": 511,
+    "amount": 0.85,
+    "type": "PRIMARY"
+   }
+  ],
+  "foodType": "FOOD"
+ }
+}

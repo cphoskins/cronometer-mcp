@@ -90,7 +90,7 @@ If you installed from source with `pip install -e .`, you can also use the full 
 ### Read-only mode
 
 Set `CRONOMETER_READ_ONLY=1` (also accepts `true` or `yes`) in the server's `env` to expose only the
-read tools. The 13 tools that change your Cronometer account are not registered at all, so the
+read tools. The 16 tools that change your Cronometer account are not registered at all, so the
 client never sees them: adding or removing food entries, macro targets, schedules and templates,
 fasts, biometrics, copy day, mark day complete, and repeat items. `sync_cronometer` stays available;
 it only writes files on your machine.
@@ -179,6 +179,15 @@ the credentials themselves keep full access.
 | `get_repeated_items` | List all recurring food entries |
 | `add_repeat_item` | Add a recurring food entry that auto-logs on selected days |
 | `delete_repeat_item` | Delete a recurring food entry |
+
+### Recipes
+
+| Tool | Description |
+|------|-------------|
+| `create_recipe` | Create a custom recipe from ingredients (food id + grams) and a serving count; nutrition is computed from the ingredients |
+| `edit_recipe` | Change a recipe's name, serving count and/or ingredient list; nutrition is recomputed. Like Cronometer's "Update old entries?" prompt, `update_logged_entries` (default false) keeps past diary entries as they were by saving a logged recipe's edit as a new recipe and retiring the old one (refuses recipes with notes, barcodes, tags or advanced serving sizes) |
+| `get_recipe_food_id` | The `food_id` to log a recipe by weight with `add_food_entry` (search's `food_id` for a recipe counts whole recipes) |
+| `delete_recipe` | Delete one of your custom recipes (refuses custom foods, meals and other accounts' recipes) |
 
 ### Macro Targets & Templates
 

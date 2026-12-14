@@ -332,6 +332,267 @@ GWT_DELETE_REPEAT_ITEM = (
     "1|2|3|4|3|5|6|6|7|{user_id}|{repeat_item_id}|"
 )
 
+# addFood with a RECIPE Food, as the web app's recipe editor sends it (captured
+# 2026-12-14). The client builds the whole Food, including the recipe's nutrient
+# totals: the server stores what it is sent and does not recompute them.
+# String table: 9 nonce, 12 Ingredient, 15 Measure, 16/19/20 the "full recipe",
+# "Serving" and "g" measure names, 23 Integer, 24 Nutrient, 35 the recipe name.
+# Back references count objects in the order they are read, so the shared
+# Measure$Type is object 9+k and Nutrient$Type is object 19+k, for k
+# ingredients; build_add_recipe_body() fills them in.
+GWT_ADD_RECIPE = (
+    "7|0|36|https://cronometer.com/cronometer/|"
+    "{gwt_header}|"
+    "com.cronometer.shared.rpc.CronometerService|"
+    "addFood|java.lang.String/2004016611|I|"
+    "com.cronometer.shared.foods.models.Food/3482863798|"
+    "com.cronometer.shared.foods.models.IngredientSubstitutions/1892525086|"
+    "{nonce}|java.util.ArrayList/4159755760||"
+    "com.cronometer.shared.foods.models.Ingredient/1003004245|"
+    "com.cronometer.shared.foods.NutritionLabelType/1598919019|"
+    "com.cronometer.shared.foods.models.FoodMeasures/2106205728|"
+    "com.cronometer.shared.foods.models.Measure/1979099908|full recipe|"
+    "java.util.HashMap/1797211028|"
+    "com.cronometer.shared.foods.models.Measure$Type/2365167904|{serving_name}|g|"
+    "com.cronometer.shared.foods.models.NutrientMap/168231382|"
+    "com.cronometer.shared.foods.models.NutrientMap$NutrientFilter/1990310964|"
+    "java.lang.Integer/3438268394|"
+    "com.cronometer.shared.foods.models.Nutrient/331784102|"
+    "com.cronometer.shared.foods.models.Nutrient$Type/4187872513|"
+    "advancedServingSize|false|Custom|java.util.HashSet/3273092938|"
+    "com.cronometer.shared.foods.models.Translation/4034452093|"
+    "com.cronometer.shared.user.models.Language/1257207975|"
+    "en|English|https://cdn1.cronometer.com/media/flags/us.png|{name}|"
+    "com.cronometer.shared.foods.FoodType/2323555378|"
+    "1|2|3|4|4|5|6|7|8|9|{user_id}|"
+    "7|0|0|10|0|0|11|0|0|10|{ingredient_count}|{ingredients}"
+    "13|1|A|14|0|10|3|"
+    "15|1|0|0|0|0|0|16|17|0|18|3|1|"
+    "15|1|0|0|0|0|0|19|17|0|-{measure_type_ref}|{servings}|"
+    "15|1|0|0|0|0|0|20|17|0|-{measure_type_ref}|{total_grams}|"
+    "21|22|0|17|{nutrient_count}|{nutrients}"
+    "17|1|5|26|5|27|0|28|29|0|10|1|30|31|32|33|34|33|35|0|36|1|{user_id}|0|"
+)
+
+# editFood for a recipe, as the web app's recipe editor saves one (captured
+# 2026-12-14). Like GWT_ADD_RECIPE, but with no IngredientSubstitutions
+# parameter (so the string table is one shorter) and with the saved ids filled
+# in: the recipe's, its ingredients', its three measures' and its name
+# translation's. {last_modified} is the recipe's lastModified when it was read.
+# The measures go in the order g, serving, full recipe; back references are
+# 9+k (Measure$Type) and 19+k (Nutrient$Type) as in GWT_ADD_RECIPE.
+GWT_EDIT_RECIPE = (
+    "7|0|35|https://cronometer.com/cronometer/|"
+    "{gwt_header}|"
+    "com.cronometer.shared.rpc.CronometerService|"
+    "editFood|java.lang.String/2004016611|I|"
+    "com.cronometer.shared.foods.models.Food/3482863798|"
+    "{nonce}|java.util.ArrayList/4159755760||"
+    "com.cronometer.shared.foods.models.Ingredient/1003004245|"
+    "com.cronometer.shared.foods.NutritionLabelType/1598919019|"
+    "com.cronometer.shared.foods.models.FoodMeasures/2106205728|"
+    "com.cronometer.shared.foods.models.Measure/1979099908|g|"
+    "java.util.HashMap/1797211028|"
+    "com.cronometer.shared.foods.models.Measure$Type/2365167904|"
+    "{serving_name}|full recipe|"
+    "com.cronometer.shared.foods.models.NutrientMap/168231382|"
+    "com.cronometer.shared.foods.models.NutrientMap$NutrientFilter/1990310964|"
+    "java.lang.Integer/3438268394|"
+    "com.cronometer.shared.foods.models.Nutrient/331784102|"
+    "com.cronometer.shared.foods.models.Nutrient$Type/4187872513|"
+    "advancedServingSize|false|Custom|java.util.HashSet/3273092938|"
+    "com.cronometer.shared.foods.models.Translation/4034452093|"
+    "com.cronometer.shared.user.models.Language/1257207975|"
+    "en|English|https://cdn1.cronometer.com/media/flags/us.png|{name}|"
+    "com.cronometer.shared.foods.FoodType/2323555378|"
+    "1|2|3|4|3|5|6|7|8|{user_id}|"
+    "7|0|0|9|0|0|10|0|{recipe_id}|9|{ingredient_count}|{ingredients}"
+    "12|1|{last_modified}|13|{default_measure_id}|9|3|"
+    "14|1|0|{recipe_id}|0|{gram_measure_id}|0|15|16|0|17|3|{total_grams}|"
+    "14|1|0|{recipe_id}|0|{serving_measure_id}|0|18|16|0|-{measure_type_ref}|{servings}|"
+    "14|1|0|{recipe_id}|0|{full_measure_id}|0|19|16|0|-{measure_type_ref}|1|"
+    "20|21|0|16|{nutrient_count}|{nutrients}"
+    "16|1|5|25|5|26|0|27|28|0|9|1|29|30|31|32|33|32|34|{translation_id}|35|1|{user_id}|"
+)
+
+# The web app's check before saving an edited food: is it logged anywhere?
+# Response (2026-12-14): //OK[0,1,0,0,1,["...FoodUsage/734642561"],0,7] for a
+# recipe with one diary serving, //OK[0,0,0,0,1,[...]] for an unused one.
+GWT_GET_FOOD_USAGE = (
+    "7|0|7|https://cronometer.com/cronometer/|"
+    "{gwt_header}|"
+    "com.cronometer.shared.rpc.CronometerService|"
+    "getFoodUsage|java.lang.String/2004016611|"
+    "I|{nonce}|"
+    "1|2|3|4|3|5|6|6|7|{user_id}|{food_id}|"
+)
+
+# What the web app sends when you answer No to "update past entries?": the
+# edited food is saved as a new one (addFood) and the old one is retired,
+# pointing at its replacement. Old diary entries keep the old food.
+GWT_RETIRE_FOOD = (
+    "7|0|7|https://cronometer.com/cronometer/|"
+    "{gwt_header}|"
+    "com.cronometer.shared.rpc.CronometerService|"
+    "retireFood|java.lang.String/2004016611|"
+    "I|{nonce}|"
+    "1|2|3|4|3|5|6|6|7|{old_food_id}|{new_food_id}|"
+)
+
+GWT_DELETE_FOOD = (
+    "7|0|7|https://cronometer.com/cronometer/|"
+    "{gwt_header}|"
+    "com.cronometer.shared.rpc.CronometerService|"
+    "deleteFood|java.lang.String/2004016611|"
+    "I|{nonce}|"
+    "1|2|3|4|2|5|6|7|{food_id}|"
+)
+
+
+def _gwt_escape(s: str) -> str:
+    """Escape a string for a GWT-RPC request's string table."""
+    return s.replace("\\", "\\\\").replace("|", "\\!").replace("\x00", "\\0")
+
+
+def _gwt_number(x: float) -> str:
+    """Format a number the way GWT's JS client does: 2, not 2.0."""
+    x = float(x)
+    if x.is_integer() and abs(x) < 1e15:
+        return str(int(x))
+    return repr(x)
+
+
+_GWT_LONG_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789$_"
+
+
+def _gwt_long(n: int) -> str:
+    """Encode a non-negative long as GWT-RPC does: base 64, 0 is "A"."""
+    if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+        raise ValueError(f"not a non-negative integer: {n!r}")
+    out = ""
+    while True:
+        out = _GWT_LONG_ALPHABET[n % 64] + out
+        n //= 64
+        if not n:
+            return out
+
+
+def build_edit_recipe_body(
+    *,
+    gwt_header: str,
+    nonce: str,
+    user_id: str,
+    recipe_id: int,
+    name: str,
+    servings: float,
+    serving_name: str,
+    measure_ids: dict[str, int],
+    default_measure_id: int,
+    translation_id: int,
+    last_modified: int,
+    ingredients: list[dict],
+    nutrients: list[tuple[int, float]],
+) -> str:
+    """Build the editFood request that saves a changed recipe.
+
+    Args:
+        measure_ids: The recipe's ``"g"``, ``"serving"`` and ``"full"`` measure ids.
+        ingredients: Each ``{"food_source_id", "grams", "measure_id"}`` with an
+            optional ``id`` (the saved ingredient's, 0 for a new one) and
+            ``translation_id``.
+        nutrients: ``(nutrient_id, amount)`` totals for the whole recipe.
+    """
+    k = len(ingredients)
+    ingredient_part = "".join(
+        f"11|{_gwt_number(i['grams'])}|{int(i['food_source_id'])}|"
+        f"{_gwt_long(int(i.get('id', 0)))}|{int(i['measure_id'])}|"
+        f"{int(i.get('translation_id', 0))}|"
+        for i in ingredients
+    )
+    type_ref = 19 + k
+    nutrient_part = "".join(
+        f"22|{int(nid)}|23|{_gwt_number(amount)}|{int(nid)}|"
+        f"{'24|0' if n == 0 else f'-{type_ref}'}|"
+        for n, (nid, amount) in enumerate(nutrients)
+    )
+    total_grams = sum(float(i["grams"]) for i in ingredients)
+    body = (
+        GWT_EDIT_RECIPE
+        .replace("{gwt_header}", gwt_header)
+        .replace("{nonce}", nonce)
+        .replace("{user_id}", user_id)
+        .replace("{recipe_id}", str(int(recipe_id)))
+        .replace("{ingredient_count}", str(k))
+        .replace("{ingredients}", ingredient_part)
+        .replace("{last_modified}", _gwt_long(last_modified))
+        .replace("{default_measure_id}", str(int(default_measure_id)))
+        .replace("{gram_measure_id}", str(int(measure_ids["g"])))
+        .replace("{serving_measure_id}", str(int(measure_ids["serving"])))
+        .replace("{full_measure_id}", str(int(measure_ids["full"])))
+        .replace("{measure_type_ref}", str(9 + k))
+        .replace("{servings}", _gwt_number(servings))
+        .replace("{total_grams}", _gwt_number(total_grams))
+        .replace("{nutrient_count}", str(len(nutrients)))
+        .replace("{nutrients}", nutrient_part)
+        .replace("{translation_id}", str(int(translation_id)))
+    )
+    # Both names last and in one pass, so text in either is never taken for a
+    # placeholder (a serving named "{name}" must stay "{name}").
+    names = {"serving_name": _gwt_escape(serving_name), "name": _gwt_escape(name)}
+    return re.sub(r"\{(serving_name|name)\}", lambda m: names[m.group(1)], body)
+
+
+def build_add_recipe_body(
+    *,
+    gwt_header: str,
+    nonce: str,
+    user_id: str,
+    name: str,
+    servings: float,
+    ingredients: list[dict],
+    nutrients: list[tuple[int, float]],
+    serving_name: str = "Serving",
+) -> str:
+    """Build the addFood request that creates a recipe.
+
+    Args:
+        ingredients: Each ``{"food_source_id", "grams", "measure_id"}``;
+            ``measure_id`` is only the unit the web app shows the amount in.
+            An optional ``translation_id`` picks the ingredient's display name
+            (0, the default, is the food's own name).
+        nutrients: ``(nutrient_id, amount)`` totals for the whole recipe.
+    """
+    k = len(ingredients)
+    ingredient_part = "".join(
+        f"12|{_gwt_number(i['grams'])}|{int(i['food_source_id'])}|A|"
+        f"{int(i['measure_id'])}|{int(i.get('translation_id', 0))}|"
+        for i in ingredients
+    )
+    type_ref = 19 + k
+    nutrient_part = []
+    for n, (nid, amount) in enumerate(nutrients):
+        # The first Nutrient defines Nutrient$Type (PRIMARY); the rest refer back.
+        ntype = "25|0" if n == 0 else f"-{type_ref}"
+        nutrient_part.append(f"23|{int(nid)}|24|{_gwt_number(amount)}|{int(nid)}|{ntype}|")
+    total_grams = sum(float(i["grams"]) for i in ingredients)
+    body = (
+        GWT_ADD_RECIPE
+        .replace("{gwt_header}", gwt_header)
+        .replace("{nonce}", nonce)
+        .replace("{user_id}", user_id)
+        .replace("{ingredient_count}", str(k))
+        .replace("{ingredients}", ingredient_part)
+        .replace("{measure_type_ref}", str(9 + k))
+        .replace("{servings}", _gwt_number(servings))
+        .replace("{total_grams}", _gwt_number(total_grams))
+        .replace("{nutrient_count}", str(len(nutrients)))
+        .replace("{nutrients}", "".join(nutrient_part))
+    )
+    # Both names last and in one pass, so text in either is never taken for a
+    # placeholder.
+    names = {"serving_name": _gwt_escape(serving_name), "name": _gwt_escape(name)}
+    return re.sub(r"\{(serving_name|name)\}", lambda m: names[m.group(1)], body)
+
 # US ordering (getAllMacroSchedules) to ISO ordering (saveMacroSchedule)
 # getAllMacroSchedules: 0=Sun, 1=Mon, ..., 6=Sat
 # saveMacroSchedule:   0=Mon, 1=Tue, ..., 6=Sun
@@ -1452,6 +1713,511 @@ class CronometerClient:
             raise RuntimeError(f"removeServing returned unexpected response: {raw[:200]}")
         logger.info("Removed serving %s", serving_id)
         return True
+
+    # ------------------------------------------------------------------
+    # Recipes
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _recipe_ingredient(food_source_id: int, grams: float, food) -> tuple[dict, dict]:
+        """Check one ingredient's REST food; return (ingredient, per-100 g nutrients)."""
+        if not isinstance(food, dict) or not isinstance(food.get("nutrients"), list):
+            raise ValueError(f"Food {food_source_id}: no nutrients list in response")
+        per100: dict[int, float] = {}
+        for n in food["nutrients"]:
+            nid = n.get("id") if isinstance(n, dict) else None
+            amount = n.get("amount") if isinstance(n, dict) else None
+            if (not isinstance(nid, int) or isinstance(nid, bool)
+                    or not isinstance(amount, (int, float)) or isinstance(amount, bool)):
+                raise ValueError(f"Food {food_source_id}: malformed nutrient {n!r}")
+            # Primary and alternative values carry distinct ids; the web app
+            # sums both kinds, so keep every one.
+            per100[nid] = per100.get(nid, 0.0) + amount
+        # The gram measure, so the web app shows the amount in g. It is only
+        # the display unit: the grams sent are what count.
+        measure_id = None
+        for m in food.get("measures") or []:
+            if (isinstance(m, dict) and not m.get("derived") and m.get("name") == "g"
+                    and m.get("value") == 1 and isinstance(m.get("id"), int)):
+                measure_id = m["id"]
+                break
+        if measure_id is None:
+            measure_id = food.get("defaultMeasureId")
+        if not isinstance(measure_id, int) or isinstance(measure_id, bool):
+            raise ValueError(f"Food {food_source_id}: no usable measure in response")
+        return (
+            {"food_source_id": food_source_id, "grams": grams, "measure_id": measure_id,
+             "name": food.get("name") or ""},
+            per100,
+        )
+
+    @staticmethod
+    def _check_recipe_name(name) -> str:
+        name = name.strip() if isinstance(name, str) else ""
+        if not name:
+            raise ValueError("Recipe name is empty")
+        return name
+
+    @staticmethod
+    def _check_servings(servings) -> None:
+        if (isinstance(servings, bool) or not isinstance(servings, (int, float))
+                or not 0 < servings < 1e6):
+            raise ValueError(f"servings must be a number above 0, got {servings!r}")
+
+    @staticmethod
+    def _check_recipe_ingredients(ingredients) -> list[tuple[int, float]]:
+        """Validate ``[{"food_source_id", "grams"}, ...]``; return (id, grams) pairs."""
+        if not isinstance(ingredients, list) or not ingredients:
+            raise ValueError("A recipe needs at least one ingredient")
+        checked = []
+        for i in ingredients:
+            fsid = i.get("food_source_id") if isinstance(i, dict) else None
+            grams = i.get("grams") if isinstance(i, dict) else None
+            if not isinstance(fsid, int) or isinstance(fsid, bool) or fsid <= 0:
+                raise ValueError(f"Ingredient needs an integer food_source_id: {i!r}")
+            if (isinstance(grams, bool) or not isinstance(grams, (int, float))
+                    or not 0 < grams < 1e6):
+                raise ValueError(f"Ingredient grams must be a number above 0: {i!r}")
+            checked.append((fsid, float(grams)))
+        return checked
+
+    def _recipe_parts(
+        self, checked: list[tuple[int, float]]
+    ) -> tuple[list[dict], dict[int, float]]:
+        """Fetch each ingredient; return (ingredient parts, recipe nutrient totals)."""
+        totals: dict[int, float] = {}
+        parts = []
+        for fsid, grams in checked:
+            food = self._rest_get_json(FOOD_URL.format(food_source_id=fsid))
+            part, per100 = self._recipe_ingredient(fsid, grams, food)
+            parts.append(part)
+            for nid, amount in per100.items():
+                totals[nid] = totals.get(nid, 0.0) + amount * grams / 100
+        return parts, totals
+
+    def create_recipe(
+        self, name: str, servings: float, ingredients: list[dict]
+    ) -> dict:
+        """Create a custom recipe from ingredients given in grams.
+
+        Cronometer's server stores the nutrient totals the client sends, so
+        they are computed here: each ingredient's per-100 g values from
+        FOOD_URL, scaled by its grams and summed, as the web app does.
+
+        Args:
+            name: Recipe name.
+            servings: Servings the whole recipe makes (> 0).
+            ingredients: ``[{"food_source_id": int, "grams": float}, ...]``.
+
+        Returns:
+            Dict with ``recipe_id`` (the new recipe's food_source_id, or None
+            if it could not be read from the response), ``name``,
+            ``servings``, ``total_grams`` and ``ingredients``.
+        """
+        name = self._check_recipe_name(name)
+        self._check_servings(servings)
+        checked = self._check_recipe_ingredients(ingredients)
+        parts, totals = self._recipe_parts(checked)
+
+        self.authenticate()
+        body = build_add_recipe_body(
+            gwt_header=self.gwt_header,
+            nonce=self.nonce or "",
+            user_id=self.user_id or "",
+            name=name,
+            servings=servings,
+            ingredients=parts,
+            nutrients=list(totals.items()),
+        )
+        raw = self._gwt_post(body)
+        recipe_id = self._parse_add_recipe(raw, name)
+        logger.info("Created recipe %r (%s)", name, recipe_id)
+        total_grams = sum(p["grams"] for p in parts)
+        return {
+            "recipe_id": recipe_id,
+            "food_id": self._recipe_gram_unit(recipe_id) if recipe_id else None,
+            "name": name,
+            "servings": servings,
+            "total_grams": round(total_grams, 2),
+            "serving_grams": round(total_grams / servings, 2),
+            "ingredients": [
+                {k: p[k] for k in ("food_source_id", "name", "grams")} for p in parts
+            ],
+        }
+
+    @staticmethod
+    def _int(v) -> bool:
+        return isinstance(v, int) and not isinstance(v, bool)
+
+    def _editable_recipe(self, recipe_id: int, food) -> dict:
+        """Check a FOOD_URL recipe can be saved back unchanged; pull out its parts.
+
+        editFood replaces the whole recipe with what is sent, and the template
+        only carries a name, the three standard measures and ingredients. A
+        recipe with anything else (notes, barcodes, tags, a category, extra or
+        advanced serving sizes, another label type or language) is refused
+        rather than having that silently wiped.
+        """
+        def bad(why: str):
+            raise ValueError(
+                f"Recipe {recipe_id} {why}; edit it in the Cronometer app instead"
+            )
+
+        if not isinstance(food, dict):
+            bad("could not be read")
+        if food.get("foodType") != "RECIPE":
+            bad(f"is not a recipe (foodType={food.get('foodType')!r})")
+        if str(food.get("owner")) != str(self.user_id):
+            bad("belongs to another account")
+        if food.get("retired"):
+            bad("is retired (an edit replaced it with a newer recipe)")
+        if food.get("comments"):
+            bad("has notes, which this tool cannot keep")
+        if food.get("barcodes") or food.get("foodTags") or food.get("category"):
+            bad("has barcodes, tags or a category, which this tool cannot keep")
+        if (food.get("properties") or {}) != {"advancedServingSize": "false"}:
+            bad("uses advanced serving sizes")
+        if food.get("labelType") != "AMERICAN_2016":
+            bad(f"uses nutrition label {food.get('labelType')!r}")
+        translations = food.get("translations")
+        if (not isinstance(translations, list) or len(translations) != 1
+                or not isinstance(translations[0], dict)
+                or translations[0].get("languageCode") != "en"
+                or not self._int(translations[0].get("translationId"))):
+            bad("has names in other languages")
+        measures = food.get("measures")
+        if not isinstance(measures, list) or len(measures) != 3:
+            bad("does not have exactly the g, serving and full recipe sizes")
+        by_name = {}
+        for m in measures:
+            if (not isinstance(m, dict) or not self._int(m.get("id"))
+                    or m.get("derived") or m.get("hidden")
+                    or not isinstance(m.get("name"), str)):
+                bad("has a serving size this tool does not handle")
+            by_name.setdefault(m["name"], m)
+        g, full = by_name.pop("g", None), by_name.pop("full recipe", None)
+        if g is None or full is None or len(by_name) != 1:
+            bad("does not have exactly the g, serving and full recipe sizes")
+        serving = next(iter(by_name.values()))
+        servings = serving.get("value")
+        if (isinstance(servings, bool) or not isinstance(servings, (int, float))
+                or servings <= 0):
+            bad("has no serving count")
+        if not self._int(food.get("defaultMeasureId")) or not self._int(food.get("lastModified")):
+            bad("is missing its default size or modification time")
+        ingredients = []
+        for i in food.get("ingredients") or []:
+            if (not isinstance(i, dict) or not self._int(i.get("id"))
+                    or not self._int(i.get("foodId")) or not self._int(i.get("measureId"))
+                    or not self._int(i.get("translationId"))
+                    or isinstance(i.get("grams"), bool)
+                    or not isinstance(i.get("grams"), (int, float)) or i["grams"] <= 0):
+                bad(f"has an ingredient this tool does not handle: {i!r}")
+            ingredients.append({
+                "id": i["id"], "food_source_id": i["foodId"], "grams": float(i["grams"]),
+                "measure_id": i["measureId"], "translation_id": i["translationId"],
+            })
+        if not ingredients:
+            bad("has no ingredients")
+        nutrients = []
+        for n in food.get("nutrients") or []:
+            if (not isinstance(n, dict) or not self._int(n.get("id"))
+                    or isinstance(n.get("amount"), bool)
+                    or not isinstance(n.get("amount"), (int, float))):
+                bad(f"has a nutrient this tool does not handle: {n!r}")
+            nutrients.append((n["id"], n["amount"]))
+        return {
+            "name": translations[0].get("name") or food.get("name") or "",
+            "translation_id": translations[0]["translationId"],
+            "servings": servings,
+            "serving_name": serving["name"],
+            "measure_ids": {"g": g["id"], "serving": serving["id"], "full": full["id"]},
+            "default_measure_id": food["defaultMeasureId"],
+            "last_modified": food["lastModified"],
+            "ingredients": ingredients,
+            "nutrients": nutrients,
+        }
+
+    def edit_recipe(
+        self,
+        recipe_id: int,
+        name: str | None = None,
+        servings: float | None = None,
+        ingredients: list[dict] | None = None,
+        update_logged_entries: bool = False,
+    ) -> dict:
+        """Change a recipe's name, serving count and/or ingredients.
+
+        Args:
+            recipe_id: The recipe's food_source_id.
+            name: New name, or None to keep it.
+            servings: New number of servings, or None to keep it.
+            ingredients: The complete new ingredient list,
+                ``[{"food_source_id": int, "grams": float}, ...]``, or None to
+                keep the current one. Nutrition is recomputed from it, as in
+                create_recipe. An ingredient whose food was already in the
+                recipe keeps its saved entry (and its display unit).
+            update_logged_entries: What happens to diary entries already
+                logged with this recipe, like the web app's "Update old
+                entries?" prompt. True edits the recipe in place, so those
+                entries change too: an entry is a share of the recipe, so 100 g
+                of a 100 g recipe becomes 200 g when the recipe doubles. False
+                (the default) leaves them as they were: if the recipe is
+                logged anywhere, the edit is saved as a new recipe (new
+                recipe_id and food_id) and the old one is retired, as the web
+                app does on "No". If it is logged nowhere, it is edited in place
+                either way.
+
+        Returns:
+            The recipe after the change, shaped like create_recipe's result,
+            plus ``logged_entries_updated`` and, when a new recipe replaced
+            the old one, ``replaced_recipe_id``.
+
+        The recipe is read just before it is saved. Cronometer does not check
+        the lastModified it is sent (a stale one was accepted, 2026-12-14), so
+        an edit made elsewhere in between would be overwritten.
+        """
+        if not self._int(recipe_id) or recipe_id <= 0:
+            raise ValueError(f"recipe_id must be a positive integer, got {recipe_id!r}")
+        if name is None and servings is None and ingredients is None:
+            raise ValueError("Nothing to change: give name, servings or ingredients")
+        if not isinstance(update_logged_entries, bool):
+            raise ValueError(
+                f"update_logged_entries must be true or false, got {update_logged_entries!r}")
+        if name is not None:
+            name = self._check_recipe_name(name)
+        if servings is not None:
+            self._check_servings(servings)
+        checked = (self._check_recipe_ingredients(ingredients)
+                   if ingredients is not None else None)
+
+        self.authenticate()
+        food = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
+        current = self._editable_recipe(recipe_id, food)
+
+        if checked is None:
+            parts = current["ingredients"]
+            nutrients = current["nutrients"]
+            names = {}
+        else:
+            new_parts, totals = self._recipe_parts(checked)
+            saved: dict[int, list[dict]] = {}
+            for old in current["ingredients"]:
+                saved.setdefault(old["food_source_id"], []).append(old)
+            parts = []
+            for p in new_parts:
+                matches = saved.get(p["food_source_id"])
+                old = matches.pop(0) if matches else None
+                parts.append({
+                    "food_source_id": p["food_source_id"],
+                    "grams": p["grams"],
+                    "id": old["id"] if old else 0,
+                    "measure_id": old["measure_id"] if old else p["measure_id"],
+                    "translation_id": old["translation_id"] if old else 0,
+                })
+            nutrients = list(totals.items())
+            names = {p["food_source_id"]: p["name"] for p in new_parts}
+
+        new_name = name if name is not None else current["name"]
+        new_servings = servings if servings is not None else current["servings"]
+        total_grams = sum(p["grams"] for p in parts)
+        result = {
+            "recipe_id": recipe_id,
+            "food_id": current["measure_ids"]["g"],
+            "name": new_name,
+            "servings": new_servings,
+            "total_grams": round(total_grams, 2),
+            "serving_grams": round(total_grams / new_servings, 2),
+            "ingredients": [
+                {"food_source_id": p["food_source_id"], "grams": p["grams"],
+                 **({"name": names[p["food_source_id"]]} if p["food_source_id"] in names else {})}
+                for p in parts
+            ],
+            "logged_entries_updated": True,
+        }
+
+        if not update_logged_entries and self.food_in_use(recipe_id):
+            new_id = self._replace_recipe(recipe_id, new_name, new_servings,
+                                          current["serving_name"], parts, nutrients)
+            result.update({
+                "recipe_id": new_id,
+                "food_id": self._recipe_gram_unit(new_id),
+                "replaced_recipe_id": recipe_id,
+                "logged_entries_updated": False,
+            })
+            return result
+
+        body = build_edit_recipe_body(
+            gwt_header=self.gwt_header,
+            nonce=self.nonce or "",
+            user_id=self.user_id or "",
+            recipe_id=recipe_id,
+            name=new_name,
+            servings=new_servings,
+            serving_name=current["serving_name"],
+            measure_ids=current["measure_ids"],
+            default_measure_id=current["default_measure_id"],
+            translation_id=current["translation_id"],
+            last_modified=current["last_modified"],
+            ingredients=parts,
+            nutrients=nutrients,
+        )
+        self._gwt_post(body)
+        logger.info("Edited recipe %s in place", recipe_id)
+        return result
+
+    def food_in_use(self, food_id: int) -> bool:
+        """Whether a food is logged anywhere (getFoodUsage), as the web app asks.
+
+        True unless the response is the recognised all-zero usage: when in
+        doubt, callers keep old entries safe.
+        """
+        self.authenticate()
+        raw = self._gwt_post(
+            GWT_GET_FOOD_USAGE
+            .replace("{gwt_header}", self.gwt_header)
+            .replace("{nonce}", self.nonce or "")
+            .replace("{user_id}", self.user_id or "")
+            .replace("{food_id}", str(int(food_id)))
+        )
+        return self._parse_food_usage(raw)
+
+    @staticmethod
+    def _parse_food_usage(raw: str) -> bool:
+        """True if a getFoodUsage response shows any use, or can't be read."""
+        try:
+            arr = json.loads(raw[4:])
+            data, strings = arr[:-3], arr[-3]
+            if (len(data) == 5 and data[-1] == 1
+                    and strings[0].startswith("com.cronometer.shared.foods.models.FoodUsage/")
+                    and all(isinstance(v, int) and not isinstance(v, bool) for v in data)):
+                return any(data[:-1])
+        except (ValueError, IndexError, TypeError, AttributeError, KeyError):
+            pass
+        logger.warning("getFoodUsage response not recognised, assuming in use: %s", raw[:200])
+        return True
+
+    def _replace_recipe(self, old_id: int, name: str, servings: float,
+                        serving_name: str, parts: list[dict],
+                        nutrients: list[tuple[int, float]]) -> int:
+        """Save an edit as a new recipe and retire the old one (the web app's "No")."""
+        body = build_add_recipe_body(
+            gwt_header=self.gwt_header,
+            nonce=self.nonce or "",
+            user_id=self.user_id or "",
+            name=name,
+            servings=servings,
+            ingredients=parts,
+            nutrients=nutrients,
+            serving_name=serving_name,
+        )
+        new_id = self._parse_add_recipe(self._gwt_post(body), name)
+        if new_id is None:
+            raise RuntimeError(
+                f"Saved the edit as a new recipe named {name!r} but could not read its "
+                f"id, so recipe {old_id} was not retired. Find the new one with "
+                f"search_foods, and delete one of the two."
+            )
+        try:
+            self._gwt_post(
+                GWT_RETIRE_FOOD
+                .replace("{gwt_header}", self.gwt_header)
+                .replace("{nonce}", self.nonce or "")
+                .replace("{old_food_id}", str(int(old_id)))
+                .replace("{new_food_id}", str(int(new_id)))
+            )
+        except Exception as e:
+            raise RuntimeError(
+                f"Saved the edit as new recipe {new_id}, but retiring the old "
+                f"recipe {old_id} failed ({e}). Both now exist."
+            ) from e
+        logger.info("Replaced recipe %s with %s", old_id, new_id)
+        return new_id
+
+    def recipe_gram_unit(self, recipe_id: int) -> int:
+        """The id of a recipe's "g" unit: the food_id to log it by weight with.
+
+        For a recipe, search returns the "full recipe" unit as food_id, so
+        add_serving's quantity counts whole recipes: 561.5 "g" became 561.5
+        full recipes at 0 kcal (seen 2026-12-14). With the "g" unit as food_id
+        the same call logs 561.5 g with the right nutrition.
+        """
+        food = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
+        for m in (food.get("measures") if isinstance(food, dict) else None) or []:
+            if (isinstance(m, dict) and m.get("name") == "g"
+                    and isinstance(m.get("id"), int) and not isinstance(m.get("id"), bool)):
+                return m["id"]
+        raise ValueError(f"Food {recipe_id}: no \"g\" unit in response")
+
+    def _recipe_gram_unit(self, recipe_id: int) -> int | None:
+        """recipe_gram_unit(), or None: the recipe is saved either way."""
+        try:
+            return self.recipe_gram_unit(recipe_id)
+        except Exception as e:  # noqa: BLE001 - reported as a missing id
+            logger.warning("Could not read recipe %s's g unit: %s", recipe_id, e)
+            return None
+
+    @staticmethod
+    def _parse_add_recipe(raw: str, name: str) -> int | None:
+        """The new recipe's id from an addFood response, or None if unreadable.
+
+        The response is the saved Food. GWT writes data back to front, so read
+        in reverse its fields start like the request's: Food, 0, 0,
+        ArrayList, 0, 0, "", 0, id. The request sends 0 there; the server
+        fills in the new id. Returns None rather than guessing if the layout
+        differs, since the recipe was saved either way.
+        """
+        try:
+            arr = json.loads(raw[4:])
+            if not isinstance(arr, list):
+                raise TypeError("response is not a list")
+            data, strings = arr[:-3], arr[-3]
+            read = data[::-1]
+            food_ref, list_ref, recipe_id = read[0], read[3], read[8]
+            if (isinstance(food_ref, int) and isinstance(list_ref, int)
+                    and strings[food_ref - 1].startswith(
+                        "com.cronometer.shared.foods.models.Food/")
+                    and strings[list_ref - 1].startswith("java.util.ArrayList/")
+                    and name in strings
+                    and isinstance(recipe_id, int) and not isinstance(recipe_id, bool)
+                    and recipe_id > 0):
+                return recipe_id
+        except (ValueError, IndexError, TypeError, AttributeError):
+            pass
+        logger.warning("addFood response layout not recognised: %s", raw[:300])
+        return None
+
+    def delete_recipe(self, recipe_id: int) -> str:
+        """Delete one of this account's custom recipes.
+
+        Checks with FOOD_URL first that recipe_id is a recipe this account
+        owns: deleteFood would also delete custom foods and meals.
+
+        Returns:
+            The deleted recipe's name.
+        """
+        if not isinstance(recipe_id, int) or isinstance(recipe_id, bool) or recipe_id <= 0:
+            raise ValueError(f"recipe_id must be a positive integer, got {recipe_id!r}")
+        food = self._rest_get_json(FOOD_URL.format(food_source_id=recipe_id))
+        if not isinstance(food, dict):
+            raise ValueError(f"Food {recipe_id}: unexpected response")
+        if food.get("foodType") != "RECIPE":
+            raise ValueError(
+                f"Food {recipe_id} is not a recipe (foodType={food.get('foodType')!r}); "
+                "not deleting it"
+            )
+        self.authenticate()
+        if str(food.get("owner")) != str(self.user_id):
+            raise ValueError(f"Recipe {recipe_id} belongs to another account; not deleting it")
+        body = (
+            GWT_DELETE_FOOD
+            .replace("{gwt_header}", self.gwt_header)
+            .replace("{nonce}", self.nonce or "")
+            .replace("{food_id}", str(recipe_id))
+        )
+        self._gwt_post(body)
+        logger.info("Deleted recipe %s", recipe_id)
+        return food.get("name") or ""
 
     def get_food_log(
         self,
