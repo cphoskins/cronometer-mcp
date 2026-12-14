@@ -1202,6 +1202,21 @@ class TestSessionExpiryRecovery:
         assert c.nonce == "old-nonce"
         login.assert_called_once()  # the caller's own authenticate(), no re-login
 
+    @pytest.mark.parametrize("content_type", ["text/csv", "text/csv; charset=ISO-8859-1"])
+    def test_export_decodes_utf8_csv(self, tmp_path, content_type):
+        # Cronometer sends UTF-8 bytes; requests falls back to ISO-8859-1 for text/*
+        # without a charset, which turned "café" into "cafÃ©".
+        c = self._make_client(tmp_path)
+        c.session.post = MagicMock(return_value=self._resp('//OK[1,["tok123"],0,7]'))
+        resp = requests.Response()
+        resp.status_code = 200
+        resp.headers["Content-Type"] = content_type
+        resp._content = "Food Name,Amount\nMCP check | café,1\n".encode("utf-8")
+        resp.encoding = requests.utils.get_encoding_from_headers(resp.headers)  # as the adapter does
+        c.session.get = MagicMock(return_value=resp)
+        with self._fake_login(c):
+            assert c.export_raw("servings") == "Food Name,Amount\nMCP check | café,1\n"
+
     def test_export_recovers_from_rejected_token(self, tmp_path):
         c = self._make_client(tmp_path)
         c.session.post = MagicMock(

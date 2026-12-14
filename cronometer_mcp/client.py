@@ -1060,6 +1060,8 @@ class CronometerClient:
             timeout=REQUEST_TIMEOUT,
         )
         resp.raise_for_status()
+        # The CSV is UTF-8, but requests decodes text/* without a charset as ISO-8859-1.
+        resp.encoding = "utf-8"
         return resp.text
 
     def export_parsed(
