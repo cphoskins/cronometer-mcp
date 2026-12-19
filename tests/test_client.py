@@ -1918,6 +1918,21 @@ class TestSetDayComplete:
         call_body = c.session.post.call_args[1].get("data", "")
         assert "setDayComplete" in call_body
 
+    def test_body_matches_live_signature(self):
+        """Pins the request to setDayComplete(String, Day, boolean, int)."""
+        c = self._make_client()
+        c.session.post = MagicMock(
+            return_value=MagicMock(text='//OK[[],0,7]', raise_for_status=lambda: None)
+        )
+        c.set_day_complete(date(2026, 3, 8), complete=False)
+        assert c.session.post.call_args[1]["data"] == (
+            "7|0|9|https://cronometer.com/cronometer/|AAAA|"
+            "com.cronometer.shared.rpc.CronometerService|"
+            "setDayComplete|java.lang.String/2004016611|"
+            "com.cronometer.shared.entries.models.Day/782579793|Z|I|testnonce|"
+            "1|2|3|4|4|5|6|7|8|9|6|8|3|2026|0|2107848|"
+        )
+
 
 # ── Repeat Item Client Method Tests ──────────────────────────────────
 
