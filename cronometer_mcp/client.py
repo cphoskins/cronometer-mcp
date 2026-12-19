@@ -286,16 +286,16 @@ GWT_COPY_DAY = (
     "7|{dst_day}|{dst_month}|{dst_year}|"
 )
 
+# setDayComplete(String nonce, Day, boolean, int userId)
 GWT_SET_DAY_COMPLETE = (
     "7|0|9|https://cronometer.com/cronometer/|"
     "{gwt_header}|"
     "com.cronometer.shared.rpc.CronometerService|"
     "setDayComplete|java.lang.String/2004016611|"
-    "I|com.cronometer.shared.entries.models.Day/782579793|"
-    "java.lang.Boolean/476441737|"
+    "com.cronometer.shared.entries.models.Day/782579793|Z|I|"
     "{nonce}|"
-    "1|2|3|4|4|5|6|7|8|9|{user_id}|"
-    "7|{day}|{month}|{year}|{complete}|"
+    "1|2|3|4|4|5|6|7|8|9|"
+    "6|{day}|{month}|{year}|{complete}|{user_id}|"
 )
 
 # --- Repeat item GWT templates ---
