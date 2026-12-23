@@ -192,3 +192,53 @@ class TestTransportSelection:
             self._run_main({"CRONOMETER_TRANSPORT": "streamable-http",
                             "CRONOMETER_HOST": "::1", "CRONOMETER_PORT": "8000"})
         assert "http://[::1]:8000/mcp" in caplog.text
+
+
+class TestExportRawCsv:
+    HEADER = "Day,Time,Group,Metric,Unit,Amount\n"
+
+    def _export(self, raw: str, **kwargs) -> dict:
+        client = MagicMock()
+        client.export_raw.return_value = raw
+        with patch.object(server, "_get_client", return_value=client):
+            return json.loads(server.export_raw_csv(**kwargs))
+
+    def _biometrics(self) -> str:
+        return (
+            self.HEADER
+            + "2026-01-05,07:00,,Weight,lbs,180.5\n"
+            + "2026-01-05,07:00,,Body Fat,%,20.1\n"
+        )
+
+    def test_small_export_returned_whole(self):
+        result = self._export(self._biometrics(), export_type="biometrics")
+        assert result["data"] == self._biometrics()
+        assert result["total_rows"] == 2
+        assert result["next_offset"] is None
+
+    def test_rejects_negative_offset(self):
+        result = self._export(self.HEADER, export_type="servings", offset=-1)
+        assert result["status"] == "error"
+
+    def test_large_export_pages_by_whole_rows(self):
+        rows = [f"2026-01-05,07:{i % 60:02d},,Weight {i},lbs,{i}.5\n"
+                for i in range(3000)]
+        raw = self.HEADER + "".join(rows)
+        assert len(raw) > server._EXPORT_PAGE_CHARS
+        got, offset = [], 0
+        while offset is not None:
+            page = self._export(raw, export_type="biometrics", offset=offset)
+            assert len(page["data"]) <= server._EXPORT_PAGE_CHARS
+            assert page["data"].startswith(self.HEADER)
+            got.append(page["data"][len(self.HEADER):])
+            offset = page["next_offset"]
+        assert len(got) > 1
+        assert "".join(got) == "".join(rows)
+
+    def test_limit(self):
+        result = self._export(self._biometrics(), export_type="biometrics",
+                              offset=1, limit=1)
+        assert result["data"] == self.HEADER + "2026-01-05,07:00,,Body Fat,%,20.1\n"
+        assert result["next_offset"] is None
+        result = self._export(self._biometrics(), export_type="biometrics", limit=1)
+        assert result["next_offset"] == 1
