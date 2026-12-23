@@ -1627,11 +1627,19 @@ class TestParseFasts:
 class TestParseRecentBiometrics:
     """Tests for _parse_recent_biometrics instance method."""
 
+    # Shape of a live response, values and ids synthetic. Two entries, newest
+    # first: weight 199.6 lbs on 2026-04-30 (carries a Short, Integer and
+    # Time) and body fat 20.2 % on 2026-01-05, whose Integer is the
+    # back-reference -5 to the first entry's.
     SAMPLE_RESPONSE = (
-        '//OK["D9Ab12",225.5,65539,7,3,2026,2,1,4,3,2,1,'
+        '//OK[1234567,13,0,0,-5,0,0,0,0,8,4,"BQedOO",0,2026,1,5,3,20.2,2,'
+        '1234567,2,0,0,16,7,0,0,6,0,0,10,0,5,1,4,"BdaNRz",0,2026,4,30,3,'
+        '199.6,2,2,1,'
         '["java.util.ArrayList/4159755760",'
         '"com.cronometer.shared.biometrics.Biometric/2989635787",'
-        '"com.cronometer.shared.entries.models.Day/782579793"],0,7]'
+        '"com.cronometer.shared.entries.models.Day/782579793","{}",'
+        '"java.lang.Short/551743396","java.lang.Integer/3438268394",'
+        '"com.cronometer.shared.entries.models.Time/1552252503"],0,7]'
     )
 
     def _make_client(self):
@@ -1648,15 +1656,48 @@ class TestParseRecentBiometrics:
         raw = '//OK[1,2,["java.util.ArrayList/4159755760"],0,7]'
         assert c._parse_recent_biometrics(raw) == []
 
-    def test_parses_biometric_entry(self):
+    def test_parses_biometric_entries(self):
         c = self._make_client()
-        result = c._parse_recent_biometrics(self.SAMPLE_RESPONSE)
-        assert len(result) >= 1
-        entry = result[0]
-        assert "biometric_id" in entry
-        assert "value" in entry
-        assert "date" in entry
-        assert entry["value"] == 225.5
+        assert c._parse_recent_biometrics(self.SAMPLE_RESPONSE) == [
+            {
+                "biometric_id": "BdaNRz",
+                "metric_id": 2,
+                "metric_name": "weight",
+                "unit": "lbs",
+                "value": 199.6,
+                "date": "2026-04-30",
+            },
+            {
+                "biometric_id": "BQedOO",
+                "metric_id": 13,
+                "metric_name": "body_fat",
+                "unit": "%",
+                "value": 20.2,
+                "date": "2026-01-05",
+            },
+        ]
+
+    def test_unknown_metric_has_no_name(self):
+        c = self._make_client()
+        raw = self.SAMPLE_RESPONSE.replace("1234567,13,", "1234567,99,")
+        entry = c._parse_recent_biometrics(raw)[1]
+        assert entry["metric_id"] == 99
+        assert entry["metric_name"] is None
+        assert entry["unit"] is None
+
+    def test_empty_list(self):
+        c = self._make_client()
+        raw = (
+            '//OK[0,1,["java.util.ArrayList/4159755760",'
+            '"com.cronometer.shared.biometrics.Biometric/2989635787"],0,7]'
+        )
+        assert c._parse_recent_biometrics(raw) == []
+
+    def test_raises_on_unexpected_layout(self):
+        c = self._make_client()
+        raw = self.SAMPLE_RESPONSE.replace("//OK[1234567,", "//OK[1234567,1,")
+        with pytest.raises(ValueError):
+            c._parse_recent_biometrics(raw)
 
 
 # ── Repeated Items Parser Tests ──────────────────────────────────────
