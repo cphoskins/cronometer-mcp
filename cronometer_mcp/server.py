@@ -1,6 +1,8 @@
 """MCP server for Cronometer nutrition data."""
 
+import csv
 import functools
+import io
 import json
 import logging
 import os
@@ -300,35 +302,72 @@ def get_micronutrients(
         return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
 
 
+# Largest page export_raw_csv returns, in characters of CSV.
+_EXPORT_PAGE_CHARS = 50000
+
+
+def _csv_line(row: list[str]) -> str:
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator="\n").writerow(row)
+    return buf.getvalue()
+
+
 @_tool
 def export_raw_csv(
     export_type: str,
     start_date: str | None = None,
     end_date: str | None = None,
+    offset: int = 0,
+    limit: int | None = None,
 ) -> str:
     """Export raw CSV data from Cronometer for any data type.
 
-    Useful when you need the full unprocessed export.
+    Useful when you need the full unprocessed export. Results are paged by
+    whole CSV rows, about 50,000 characters at most per call: when
+    next_offset is not null, call again with offset=next_offset for the rest.
+    total_rows counts the data rows, excluding the header.
 
     Args:
         export_type: One of 'servings', 'daily_summary', 'exercises',
                     'biometrics', 'notes'.
         start_date: Start date as YYYY-MM-DD (defaults to today).
         end_date: End date as YYYY-MM-DD (defaults to today).
+        offset: Index of the first data row to return (default 0).
+        limit: Maximum number of data rows to return (default: as many
+               as fit in one page).
     """
     try:
+        if offset < 0:
+            raise ValueError("offset must be 0 or more")
+        if limit is not None and limit < 1:
+            raise ValueError("limit must be 1 or more")
         client = _get_client()
         start = _parse_date(start_date)
         end = _parse_date(end_date)
         raw = client.export_raw(export_type, start, end)
-        if len(raw) > 50000:
-            return json.dumps({
-                "status": "success",
-                "truncated": True,
-                "total_chars": len(raw),
-                "data": raw[:50000] + "\n... (truncated)",
-            })
-        return json.dumps({"status": "success", "data": raw})
+
+        rows = [row for row in csv.reader(io.StringIO(raw)) if row]
+        header, body = (rows[0], rows[1:]) if rows else ([], [])
+
+        data = _csv_line(header) if header else ""
+        returned = 0
+        for row in body[offset:]:
+            if limit is not None and returned >= limit:
+                break
+            line = _csv_line(row)
+            if returned and len(data) + len(line) > _EXPORT_PAGE_CHARS:
+                break
+            data += line
+            returned += 1
+        end_row = offset + returned
+        return json.dumps({
+            "status": "success",
+            "total_rows": len(body),
+            "offset": offset,
+            "returned_rows": returned,
+            "next_offset": end_row if end_row < len(body) else None,
+            "data": data,
+        })
     except Exception as e:
         return json.dumps({"status": "error", "message": f"{type(e).__name__}: {e}"})
 

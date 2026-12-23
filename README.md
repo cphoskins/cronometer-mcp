@@ -159,7 +159,7 @@ the credentials themselves keep full access.
 | `get_food_log` | Individual food entries with macros + micros for a date range |
 | `get_daily_nutrition` | Daily macro totals (calories, protein, carbs, fat, fiber) |
 | `get_micronutrients` | Detailed vitamin/mineral breakdown with period averages |
-| `export_raw_csv` | Raw CSV export for any data type (servings, exercises, biometrics, etc.) |
+| `export_raw_csv` | Raw CSV export for any data type (servings, exercises, biometrics, etc.), paged by whole rows |
 
 ### Food Search & Diary Management
 
