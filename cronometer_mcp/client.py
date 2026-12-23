@@ -221,6 +221,13 @@ _BIOMETRIC_TYPES = {
     "body_fat": {"flags": 65539, "metric_position": 2, "unit": "%"},
 }
 
+# Metric ids seen in live getRecentBiometrics responses. Other ids are
+# reported without a name rather than guessed.
+_BIOMETRIC_METRICS = {
+    2: {"name": "weight", "unit": "lbs"},
+    13: {"name": "body_fat", "unit": "%"},
+}
+
 # --- Fasting GWT templates ---
 
 GWT_GET_USER_FASTS = (
@@ -633,7 +640,8 @@ class _GwtReader:
     Tokens are consumed from the end. An object is a type ref (1-based into
     the string table) followed by its fields, a negative back-reference to an
     object already read, or a bare 0 for null. Only the types the macro target
-    responses use are known; anything else raises rather than guessing.
+    and recent biometrics responses use are known; anything else raises
+    rather than guessing.
 
     Position-based parsing broke on real data: an unset macro is a null, so
     "the first four floats" shifted or came up short (issue #5).
@@ -693,6 +701,12 @@ class _GwtReader:
             return {"day_of_week": self.object(), "template": self.object()}
         if short == "MacroTargetTemplate":
             return self._macro_target_template()
+        if type_name == "java.lang.Short":
+            return int(self.next())
+        if short == "Time":
+            return [self.next(), self.next(), self.next()]
+        if short == "Biometric":
+            return self._biometric()
         self.fail(f"unexpected type {type_name}")
 
     def _macro_target_template(self) -> dict:
@@ -720,6 +734,38 @@ class _GwtReader:
             "calories": calories,
             "carbs_g": carbs,
         }
+
+    def _biometric(self) -> dict:
+        # Field order from live getRecentBiometrics responses. The slots
+        # after the composite are unnamed; they were 0/null, a Short, an
+        # Integer or a Time in practice and are read only to stay in step.
+        value = float(self.next())
+        day = self.object()
+        self.next()                         # int, 0 in every sample
+        biometric_id = self.next()          # long, GWT base64 string
+        composite = self.string()           # JSON, "{}" for single values
+        self.next()                         # int
+        self.object()                       # Short
+        self.next()                         # int
+        self.object()
+        self.object()
+        self.object()                       # Integer
+        self.object()
+        self.object()                       # Time
+        metric_id = self.next()
+        self.next()                         # user id
+        known = _BIOMETRIC_METRICS.get(metric_id, {})
+        entry = {
+            "biometric_id": biometric_id,
+            "metric_id": metric_id,
+            "metric_name": known.get("name"),
+            "unit": known.get("unit"),
+            "value": value,
+            "date": day.isoformat() if day else "",
+        }
+        if composite and composite != "{}":
+            entry["composite"] = composite
+        return entry
 
 
 class CronometerClient:
@@ -3051,8 +3097,8 @@ class CronometerClient:
         """Get the most recently logged biometric entries.
 
         Returns:
-            List of dicts with keys: biometric_id, metric_id, value,
-            date, metric_name (if available).
+            List of dicts with keys: biometric_id, metric_id, metric_name
+            and unit (None for unrecognized metrics), value, date.
         """
         self.authenticate()
         body = (
@@ -3151,131 +3197,19 @@ class CronometerClient:
     def _parse_recent_biometrics(self, raw: str) -> list[dict]:
         """Parse getRecentBiometrics GWT response.
 
-        Returns list of biometric entries with id, metric_id, value, date.
+        The response is an ArrayList of Biometric objects, decoded with
+        _GwtReader so GWT back-references and nulls keep fields in step.
+        Each entry has biometric_id, metric_id, metric_name and unit (None
+        for metric ids not in _BIOMETRIC_METRICS), value and ISO date.
         """
         if not raw.startswith("//OK["):
             return []
-
-        string_table = CronometerClient._extract_gwt_string_table(raw)
-        tokens = CronometerClient._tokenize_gwt_data(raw, string_table)
-
-        # Find the Biometric type in string table
-        bio_type_idx = None
-        for idx, entry in enumerate(string_table):
-            if "biometrics.Biometric/" in entry and "[L" not in entry:
-                bio_type_idx = idx + 1
-                break
-
-        if bio_type_idx is None:
+        reader = _GwtReader(raw)
+        if not any("biometrics.Biometric/" in s for s in reader.strings):
             return []
-
-        # Find Day type
-        day_type_idx = None
-        for idx, entry in enumerate(string_table):
-            if "models.Day/" in entry:
-                day_type_idx = idx + 1
-                break
-
-        # Find first Biometric type ref to determine block size
-        first_bio_pos = None
-        for i, token in enumerate(tokens):
-            if token == bio_type_idx:
-                first_bio_pos = i
-                break
-
-        if first_bio_pos is None:
-            return []
-
-        block_size = first_bio_pos + 1
-
-        # Extract meaningful strings (biometric IDs, composite JSON, etc.)
-        meaningful_strings = {}
-        for idx, entry in enumerate(string_table):
-            if (
-                not entry.startswith("com.")
-                and not entry.startswith("java.")
-                and not entry.startswith("[")
-            ):
-                meaningful_strings[idx + 1] = entry
-                meaningful_strings[-(idx + 1)] = entry
-
-        biometrics = []
-        block_idx = 0
-        while True:
-            start = block_idx * block_size
-            end = start + block_size
-            if end > len(tokens):
-                break
-
-            block = tokens[start:end]
-
-            # Extract floats (biometric value)
-            floats = [t for t in block if isinstance(t, float)]
-
-            # Extract strings (biometric ID, composite JSON)
-            block_strings = []
-            for t in block:
-                if isinstance(t, str):
-                    block_strings.append(t)
-                elif isinstance(t, int) and t in meaningful_strings:
-                    block_strings.append(meaningful_strings[t])
-
-            # Extract large ints (metric_id, user_id, flags)
-            large_ints = [
-                t for t in block
-                if isinstance(t, int)
-                and abs(t) > len(string_table)
-            ]
-
-            # Build entry
-            entry = {
-                "biometric_id": "",
-                "value": floats[0] if floats else 0.0,
-                "metric_id": 0,
-                "date": "",
-            }
-
-            # Biometric IDs are short alphanumeric strings (6-8 chars)
-            for s in block_strings:
-                if (
-                    len(s) >= 4 and len(s) <= 12
-                    and s.isalnum()
-                    and not s.startswith("com")
-                ):
-                    entry["biometric_id"] = s
-                elif s.startswith("{"):
-                    # Composite JSON (blood pressure, etc.)
-                    entry["composite"] = s
-
-            # Extract date: look for 3 consecutive small ints that
-            # could be day/month/year
-            for i in range(len(block) - 2):
-                if (
-                    isinstance(block[i], int)
-                    and isinstance(block[i + 1], int)
-                    and isinstance(block[i + 2], int)
-                    and 1 <= block[i] <= 31
-                    and 1 <= block[i + 1] <= 12
-                    and 2020 <= block[i + 2] <= 2030
-                ):
-                    entry["date"] = (
-                        f"{block[i + 2]:04d}-{block[i + 1]:02d}-"
-                        f"{block[i]:02d}"
-                    )
-                    break
-
-            # metric_id is typically in the large_ints
-            for val in large_ints:
-                if val < 100000 and val != int(self.user_id or 0):
-                    entry["metric_id"] = val
-                    break
-
-            if entry["biometric_id"] or entry["value"]:
-                biometrics.append(entry)
-
-            block_idx += 1
-
-        return biometrics
+        entries = reader.object()
+        reader.done()
+        return entries or []
 
     # ── Diary operations ──────────────────────────────────────────────
 
